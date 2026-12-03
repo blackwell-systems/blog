@@ -1,6 +1,6 @@
 {{- /* Cite-this block. Context: dict "key" <papers.toml key> "open" <bool>. */ -}}
 {{- $key := .key -}}
-{{- with index site.Data.papers $key }}
+{{- with index hugo.Data.papers $key }}
 {{- $p := . -}}
 {{- $bibkey := printf "blackwell%d%s" $p.year (replace $key "-" "") -}}
 <details class="cite-block"{{ if $.open }} open{{ end }}>
