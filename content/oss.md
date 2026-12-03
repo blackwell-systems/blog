@@ -27,7 +27,7 @@ showMetadata: false
 - **[gcp-iam-emulator](https://github.com/blackwell-systems/gcp-iam-emulator)** - Deterministic IAM policy engine. Evaluates ALLOW/DENY decisions against GCP IAM semantics and emits machine-readable authorization traces for debugging. Deployable standalone or composed into gcp-emulator.
 - **[gcp-kms-emulator](https://github.com/blackwell-systems/gcp-kms-emulator)** - KMS emulator with real cryptographic operations. Supports key versioning, rotation, and destruction with the same API surface as Cloud KMS. Deployable standalone or composed into gcp-emulator.
 
-**Who uses the emulators** (15 projects, each confirmed in its own repository, November 2026):
+**Who uses the emulators** (17 projects, each confirmed in its own repository, November 2026):
 
 | Project | What it is | Emulator | How it is used |
 |---|---|---|---|
@@ -44,6 +44,10 @@ showMetadata: false
 | [dbadmin-mono](https://github.com/lagdo/dbadmin-mono) | Database admin dashboard | Secret Manager | Docker Compose secrets setup |
 | [zuul](https://github.com/farmisen/zuul) | CLI for managing secrets across environments | Secret Manager | Docker Compose setup |
 | [Projeto2](https://github.com/2026-2-MCC2/Projeto2) | Student team backend | Secret Manager | Docker Compose stack |
+| [Kronik](https://github.com/G-man3207/Kronik) | Deterministic application runtime | KMS | End-to-end key tests, pinned by image digest, across four key-management backends |
+| [bindan](https://github.com/wtnabe/bindan) (1 star) | Ruby library for building one configuration object from many sources | Secret Manager | Test compose stack, next to Google's Firestore emulator |
+| [Clapi](https://github.com/MakeForge/Clapi) | Cross-platform API client for HTTP, gRPC, GraphQL and MCP | Secret Manager | QA test stack for its Google Secret Manager integration tests |
+| [Octelium](https://github.com/octelium/octelium-ee) (the open platform has 4.2K stars) | Self-hosted zero-trust access platform | KMS | End-to-end test harness for Google Cloud KMS support, run in Kubernetes |
 
 ### AI-Native Developer Tooling and MCP Servers
 
