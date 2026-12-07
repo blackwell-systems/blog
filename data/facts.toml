@@ -14,7 +14,7 @@ gcf_roundtrips          = "43B+"
 gcf_comprehension       = "100%"
 secret_manager_dls      = "490K+"  # GHCR container pulls: dual 305K + standard 190K + rest 1K (2026-11-30)
 mcp_assert_dls          = "55,000+"  # mcp-assert download-stats badge (2026-10-19)
-agent_lsp_tools         = "65"   # NOTE: About/consulting say 66; resolve to one value
+agent_lsp_tools         = "66"   # agent-lsp README (2026-12-06); 33 CI-verified languages
 
 # Ecosystem adoption (verified 2026-10-19 against each adopter's own repo; transitive use excluded)
 adopter_repos           = "130+"  # 135 verified 2026-12-02 (docs/ADOPTERS.md)
@@ -22,6 +22,6 @@ adopter_orgs            = "70+"   # 72 owners verified 2026-12-02
 total_downloads         = "1.5M+"  # ~1.50M (2026-11-30): all ecosystems, PyPI all-time via pepy (mirrors counted once)
 gcf_outside_projects    = "28"    # GCF adopters outside Blackwell Systems (not 32: excludes knowing, agent-lsp, NUR, Codex marketplaces)
 gcf_dls                 = "700K+" # gcf downloads badge, 704,655 (2026-11-11)
-emulator_users          = "10"    # Apereo CAS, Flipt, Camunda, Akash, minisky, dature, adorsys, suve, SeedStream, dbadmin-mono
+emulator_users          = "17"    # 17 repositories in adopters.yaml (2026-12-02), incl. Apereo CAS, Flipt, Camunda, Akash, Octelium
 mcp_assert_wyre_repos   = "39"    # WYRE MCP server repos running mcp-assert in CI (41 incl. workflow + action repos)
 mcp_go_rank             = "top-10" # No. 8 by commits on 2026-10-19 (was No. 6)
