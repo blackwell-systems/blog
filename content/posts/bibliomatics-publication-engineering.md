@@ -8,11 +8,11 @@ description: "How writing two technical books shaped Bibliomatics, a publication
 summary: "Lessons from Building AI Agents in Go and sixteen months of work on a Go standard library reference shaped Bibliomatics. A case study in the authoring problems behind concept graphs, executable examples, coverage, indexes and source-bound evidence."
 ---
 
-My first technical book, *Building AI Agents in Go*, taught me a great deal about writing a book that has to work as both a learning resource and a technical reference. It also changed how I think about the infrastructure an author needs.
+Writing my previous technical book, *Building AI Agents in Go*, taught me a great deal about writing a book that has to work as both a learning resource and a technical reference. It also changed how I think about the infrastructure an author needs.
 
 I have been working on a reference book for the Go standard library for about sixteen months. The current estimate is somewhere between 1,500 and 2,000 printed pages, although the size is a consequence of the material rather than a target.
 
-[Bibliomatics](https://github.com/blackwell-systems/bibliomatics) grew out of those two experiences. The first book was the inspiration. The standard library book gave the system a more precise set of problems to solve.
+[Bibliomatics](https://github.com/blackwell-systems/bibliomatics) grew out of those two experiences. That earlier book was the inspiration. The standard library book gave the system a more precise set of problems to solve.
 
 I did not begin the reference project with a finished publication engineering toolkit. The toolkit was shaped by the work. Over those sixteen months, the challenge became increasingly clear: writing a useful explanation is one task, maintaining its relationship to everything else in a large manuscript is another.
 
@@ -22,7 +22,7 @@ Each relationship is manageable in isolation. Maintaining them across a large re
 
 This is the story of how those pressures translated into the design of Bibliomatics, why the abstractions take the form they do, and how using the system is changing the economics of maintaining a substantial technical manuscript.
 
-## What the first book taught me
+## What my previous book taught me
 
 Writing *Building AI Agents in Go* gave me a perspective that I could not have acquired by designing a publishing tool in isolation. A technical book must satisfy two audiences: the reader trying to understand a subject for the first time, and the reader returning to the book because they need to solve a particular problem.
 
@@ -563,7 +563,7 @@ Bibliomatics includes a [public publishing example](https://github.com/blackwell
 
 ## Where this leaves the book
 
-*Building AI Agents in Go* gave me the experience to recognize these problems. The standard library reference has given me the sustained pressure needed to turn them into concrete engineering requirements. Bibliomatics is the result of trying to make the second project easier to maintain without sacrificing the standards that made the first project such a valuable learning experience.
+*Building AI Agents in Go* gave me the experience to recognize these problems. The standard library reference has given me the sustained pressure needed to turn them into concrete engineering requirements. Bibliomatics is the result of trying to make the second project easier to maintain without sacrificing the standards that made the earlier project such a valuable learning experience.
 
 The reference is still a work in progress. There are chapters to write, technical claims to review, design decisions to make and a complete edition to assemble.
 
