@@ -509,7 +509,81 @@ Our review protocol can freeze a candidate, run inexpensive structural checks fi
 
 This is useful even when only one person is working on a book. Over a long project, the version of myself returning to a chapter months later needs the same evidence that another engineer would need to take over a codebase.
 
-## 9. What changes in the author's day
+## 9. CI turns publication requirements into regression checks
+
+One lesson from writing a large technical book is that verification needs to be part of the ordinary production process. It cannot be something I remember to perform once a chapter feels finished.
+
+A corrected code example, a reorganized chapter or a new package in the manuscript can invalidate a relationship that was previously correct. Reviewing the new material alone may never reveal the regression in an older chapter.
+
+Bibliomatics is designed to run from a shell, so it fits into the same continuous integration infrastructure we already use for software. There is no separate authoring service that CI needs to access. The CLI works against a checkout of the publication and its versioned configuration.
+
+In the standard library book, the GitHub Actions workflow installs the pinned Go toolchain, bootstraps the pinned Bibliomatics revision and invokes the same Make targets used by the local verification workflow. The following is an abbreviated view of the check commands, with setup and artifact handling omitted:
+
+```bash
+make bootstrap
+make quality-clean
+make check
+make quality
+```
+
+These are the book's integration targets, not commands that every Bibliomatics consumer has to implement. Among other operations, `make check` invokes the native manuscript checker with example execution enabled:
+
+```bash
+bibliomatics check --run-examples \
+  --report build/diagnostics.json
+```
+
+The same pipeline runs Go formatting, vet and race-enabled tests; reconciles API inventories and selected scope; validates manuscript headings, references and review entries; checks index projections; and reproduces the diagram variants. The native checks and the book-specific tests contribute different pieces of the verification contract.
+
+A separate preview job runs the locked rendering pipeline and verifies its configured outputs. The workflow collects diagnostic reports, coverage results, generated indexes, quality summaries and configured preview artifacts. It also exercises the sealed pilot verification and checks its evidence through Bibliomatics. That receipt is deliberately scoped to the pilot; it is not a receipt for the entire book.
+
+During the current production period, we run much of this work locally against exact frozen revisions. The hosted book workflow is available through explicit dispatch and configured review-checkpoint tags, rather than automatically executing a full render on every ordinary push. A different publication can run its structural and example checks on every pull request, and reserve expensive rendering for appropriate changes or release candidates.
+
+{{< mermaid >}}
+flowchart TB
+    A["Changed manuscript, examples or metadata"] --> B["Pinned checkout and toolchain"]
+    B --> C["Structural checks and executable examples"]
+    C --> D{"Blocking findings?"}
+    D -->|"Yes"| E["Fail the check and retain diagnostics"]
+    D -->|"No"| F["Continue applicable publication gates"]
+    F --> G["Coverage, indexes and rendering"]
+    G --> H["Reports and source-bound evidence"]
+    H --> I["Independent editorial acceptance"]
+    classDef source fill:#3A4A5C,stroke:#6b7280,color:#f0f0f0
+    classDef process fill:#3A4C43,stroke:#6b7280,color:#f0f0f0
+    classDef artifact fill:#4C4538,stroke:#6b7280,color:#f0f0f0
+    class A,B source
+    class C,D,F,G process
+    class E,H,I artifact
+{{< /mermaid >}}
+
+The diagram describes the logical acceptance sequence, not a claim that all hosted jobs execute serially. In the book's GitHub Actions configuration, checks and previews are separate jobs. Any authorized review-checkpoint packaging requires both to succeed.
+
+### Turn a discovered defect into a permanent check
+
+A useful property of this approach is that a publication can accumulate regression tests alongside its content.
+
+Consider two standalone chapters that both contain stream-related material. An index projection that selects a section by a shared anchor prefix can accidentally include a subject belonging to the other chapter. The links may be structurally valid in the complete manuscript, yet the individual chapter cannot resolve those subjects to its own printed page numbers.
+
+That is a different kind of defect from a broken anchor. It requires checking ownership in the specific publication entry being rendered.
+
+A focused regression fixture can contain a local subject, an external subject with the same prefix, and a mixed subject with destinations in both chapters. The expected result is that the standalone index excludes the external-only term and retains only the local destination of the mixed term. The generated manuscript fragment and target manifest should agree. Actual rendered pages still need to be checked against the destination headings.
+
+We can retain that fixture in the book's normal CI checks. A later change that reintroduces the same projection mistake then has an opportunity to fail before it reaches another review copy.
+
+The same principle applies to Bibliomatics itself. Its [public native CI workflow](https://github.com/blackwell-systems/bibliomatics/blob/main/.github/workflows/ci.yml) deliberately introduces invalid inputs and verifies that the checks fail. It tests incorrect golden output, unknown references, unresolved planned destinations at release, declaration fingerprint changes and regression from a resolved reference to a pending one. Those negative tests are important: a verification system needs to demonstrate that it rejects a known error, not merely that a valid example passes.
+
+### What a passing CI run means
+
+CI gives the publication repeatable enforcement of the checks we have defined. A failure can identify a regression while its change is still recent. A successful run establishes that the applicable checks passed against the inputs used by that run.
+
+It cannot establish that every explanation is correct or that every relevant relationship was declared. An index link can agree with its printed page number and still point to the wrong subject. A new sentence can introduce a misconception without changing any executable example. These are reasons to improve the checks and maintain independent review, not reasons to abandon automation.
+
+Bibliomatics makes the results available as machine-readable reports and a standalone HTML quality summary. Missing reports are marked as not-run rather than passed, and the quality command does not grant publication approval. This makes it possible to distinguish a stage that failed, a stage that remains incomplete and a stage that was never requested.
+
+The long-term benefit is cumulative. Each useful regression test reduces the amount of previously solved work that an author has to remember to repeat. We can spend more of the next review on the new explanation instead of rediscovering a defect we already understand.
+
+## 10. What changes in the author's day
 
 The benefit is not that writing becomes mechanical. The benefit is that more of the mechanical work becomes explicit and repeatable.
 
@@ -530,6 +604,7 @@ Here is how I would characterize the practical difference:
 | Correcting a chapter | Repeat broad review to regain confidence | Identify affected obligations and perform scoped checks |
 | Changing page design | Manually inspect updated page references | Regenerate and verify destination-based indexes |
 | Returning to unfinished work | Reconstruct progress from memory | Inspect explicit status, findings and verification records |
+| Revising previously reviewed material | Remember to recheck earlier work manually | Run configured CI checks and retained regression fixtures |
 
 None of these activities is impossible with conventional tools. An experienced technical author can build a reliable workflow with spreadsheets, shell scripts, a good editor and a disciplined review process.
 
@@ -537,7 +612,7 @@ The problem is that each of those mechanisms has to remain synchronized with the
 
 Bibliomatics gives us common representations and checks across those boundaries. The book-specific scripts can then concentrate on decisions that belong to this book instead of reimplementing generic manuscript validation.
 
-## 10. What Bibliomatics cannot tell me
+## 11. What Bibliomatics cannot tell me
 
 The toolkit cannot tell me whether an explanation of generics makes a difficult type constraint intuitive. A registered definition does not establish that a beginner will understand it. A passing example does not establish that the surrounding discussion addresses the failure cases a reader will encounter in a real program.
 
@@ -550,6 +625,25 @@ There is also an adoption cost. You need stable identifiers, explicit registries
 Bibliomatics is pre-release software. AsciiDoc is its currently implemented manuscript format. Some capabilities require external runtimes or PDF tools, and adoption of a new subsystem must be verified in the consumer's own environment. The standard library book is informing that development through actual use.
 
 The toolkit's optional inspection interfaces can also help agents navigate the same structured information. That is valuable, but it is not the reason the underlying publication model matters. An author, editor, CI job or agent should all have access to the same explicit evidence instead of inferring correctness from a confident paragraph.
+
+## Seeing the verification results in Studio
+
+The CLI and CI workflow are the primary verification interfaces. Sometimes, however, it is easier to inspect relationships through a visual workbench than to read a series of JSON reports.
+
+Bibliomatics Studio is an optional, local browser interface for inspecting recorded publication evidence. It uses the same receipt-bound service as the CLI. It does not edit the manuscript, rerun verification or approve a publication.
+
+The [public Studio demonstration](https://github.com/blackwell-systems/bibliomatics/blob/main/docs/guides/demonstrations.md) documents real browser captures from a successful integrated publishing rehearsal. The [six-view capture artifact](https://github.com/blackwell-systems/bibliomatics/actions/runs/47148389947/artifacts/15747017592) contains the overview, concept relationships, coverage, edition comparison, dependency impact and readiness views.
+
+These views illustrate several of the pressures discussed in this article:
+
+- Concept relationships expose declared prerequisites and help locate the explanations that depend on them.
+- Coverage shows the recorded treatment of selected declarations, including work that remains incomplete.
+- Edition comparison and recorded page previews connect the source-oriented model to the rendered publication.
+- Dependency impact and readiness expose affected inputs and outstanding obligations without treating successful checks as editorial approval.
+
+The screenshots were captured from the public synthetic publishing fixture, not the private standard library manuscript. They show actual recorded evidence, including incomplete coverage and manual review requirements. Studio remains a development preview; the screenshots demonstrate its existing inspection capabilities rather than certify its accessibility or readiness for every publication.
+
+The [Studio guide](https://github.com/blackwell-systems/bibliomatics/blob/main/docs/guides/studio.md) explains how to reproduce the inspection workflow locally. The archived capture artifact has a retention period, so use the documented demonstration or a current successful public rehearsal if it is no longer available.
 
 ## Starting with a smaller publication
 
