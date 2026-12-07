@@ -525,3 +525,24 @@ body::after {
   margin-bottom: 0.25rem;
 }
 .post-cite-label::before { content: "## "; color: var(--accent); }
+
+/* Author portrait on the About page */
+.post-content img.author-portrait,
+.author-portrait {
+  float: right;
+  width: 168px;
+  height: 168px;
+  margin: 0 0 1rem 1.5rem;
+  border-radius: 50% !important;
+  object-fit: cover;
+  border: 0 !important;
+  box-shadow: 0 0 0 3px var(--border, rgba(120, 140, 160, 0.4));
+}
+@media (max-width: 520px) {
+  .post-content img.author-portrait,
+  .author-portrait {
+    float: none;
+    display: block;
+    margin: 0 auto 1.25rem;
+  }
+}

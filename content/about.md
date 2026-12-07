@@ -5,6 +5,8 @@ draft: false
 showMetadata: false
 ---
 
+<img src="/images/dayna-blackwell.jpg" alt="Dayna Blackwell" class="author-portrait" width="168" height="168">
+
 **Dayna Blackwell** is a software engineer, open source author, and published researcher. Founder of [Blackwell Systems](https://github.com/blackwell-systems).
 
 I build production backend systems, AI-native developer tooling, and the research infrastructure that connects tokenizer design to transformer internal organization. 20+ open source projects in Go, Rust, TypeScript, Python, and C, used by 130+ repositories across 70+ organizations, with 1.5M+ downloads. 11 self-published research papers. 50+ PRs merged into Google, Anthropic, HashiCorp, GitHub, Grafana, LangChain, and Stretchr's testify.
