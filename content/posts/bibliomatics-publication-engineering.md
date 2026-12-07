@@ -1,7 +1,7 @@
 ---
 title: "Treating a Technical Book Like a Software System"
 date: 2026-12-06
-draft: true
+draft: false
 tags: ["bibliomatics", "publication-engineering", "technical-writing", "technical-publishing", "go", "golang", "standard-library", "developer-tools", "open-source", "asciidoc", "software-engineering", "reproducible-builds", "documentation", "testing", "continuous-integration", "api-coverage", "code-examples", "technical-editing", "quality-assurance", "pdf", "knowledge-graphs", "provenance", "engineering-practices"]
 categories: ["architecture", "tools", "open-source"]
 description: "How writing two technical books shaped Bibliomatics, a publication engineering toolkit for executable examples, concept dependencies, coverage, and evidence."
