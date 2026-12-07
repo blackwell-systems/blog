@@ -37,6 +37,8 @@ STALE=(
   "Reindeer AI|no longer confirmed as an emulator user"
   "more than 30 other projects|GCF = 28 projects outside Blackwell Systems"
   "more than 5,000 hotels|Best Western = thousands of hotels"
+  "#1 MCP server on GitHub|not true: upstash/context7 has more stars (checked 2026-12-06); give the star count instead"
+  "120\\+ (third-party )?repositories|adopter repos = 130+"
 )
 found=0
 for e in "${STALE[@]}"; do
