@@ -4,21 +4,60 @@ date: 2026-12-06
 draft: true
 tags: ["bibliomatics", "publication-engineering", "technical-writing", "technical-publishing", "go", "golang", "standard-library", "developer-tools", "open-source", "asciidoc", "software-engineering", "reproducible-builds", "documentation", "testing", "continuous-integration", "api-coverage", "code-examples", "technical-editing", "quality-assurance", "pdf", "knowledge-graphs", "provenance", "engineering-practices"]
 categories: ["architecture", "tools", "open-source"]
-description: "How Bibliomatics helps us engineer a large Go standard library reference through executable examples, API coverage, verified claims, and reproducible builds."
-summary: "A production case study in treating a technical reference as a versioned engineering artifact. What Bibliomatics makes easier, what still requires editorial judgment, and why verification becomes increasingly important as a manuscript grows."
+description: "How writing two technical books shaped Bibliomatics, a publication engineering toolkit for executable examples, concept dependencies, coverage, and evidence."
+summary: "Lessons from Building AI Agents in Go and sixteen months of work on a Go standard library reference shaped Bibliomatics. A case study in the authoring problems behind concept graphs, executable examples, coverage, indexes and source-bound evidence."
 ---
 
-I am writing a reference book on the Go standard library. The current estimate is somewhere between 1,500 and 2,000 printed pages, although the size is a consequence of the material rather than a target.
+My first technical book, *Building AI Agents in Go*, taught me a great deal about writing a book that has to work as both a learning resource and a technical reference. It also changed how I think about the infrastructure an author needs.
 
-The difficult part of this project is maintaining the relationships between everything on those pages.
+I have been working on a reference book for the Go standard library for about sixteen months. The current estimate is somewhere between 1,500 and 2,000 printed pages, although the size is a consequence of the material rather than a target.
+
+[Bibliomatics](https://github.com/blackwell-systems/bibliomatics) grew out of those two experiences. The first book was the inspiration. The standard library book gave the system a more precise set of problems to solve.
+
+I did not begin the reference project with a finished publication engineering toolkit. The toolkit was shaped by the work. Over those sixteen months, the challenge became increasingly clear: writing a useful explanation is one task, maintaining its relationship to everything else in a large manuscript is another.
 
 A chapter on buffered I/O depends on an earlier explanation of stream contracts. That explanation depends on the reader understanding interfaces, slice ownership, errors and partial progress. The examples need to behave as described. The API references need to correspond to the version of Go being taught. The index needs to lead to the right material after the chapter has been revised and repaginated.
 
 Each relationship is manageable in isolation. Maintaining them across a large reference work is an engineering problem.
 
-I built [Bibliomatics](https://github.com/blackwell-systems/bibliomatics), an open-source publication engineering toolkit, to make those relationships explicit and verifiable. The standard library book has become a practical test of that approach.
+This is the story of how those pressures translated into the design of Bibliomatics, why the abstractions take the form they do, and how using the system is changing the economics of maintaining a substantial technical manuscript.
 
-This article describes how we are using it, the problems it has removed from the writing process, and the problems that still belong to the author.
+## What the first book taught me
+
+Writing *Building AI Agents in Go* gave me a perspective that I could not have acquired by designing a publishing tool in isolation. A technical book must satisfy two audiences: the reader trying to understand a subject for the first time, and the reader returning to the book because they need to solve a particular problem.
+
+The first audience needs a coherent progression. If a later explanation relies on a distinction that the reader has not yet encountered, it may be technically correct and still fail as instruction. The second audience needs reliable entry points into the material, with enough context and navigation to find the missing pieces.
+
+A technically sophisticated manuscript has to serve both. It needs to make sense in reading order and remain useful when consulted out of order.
+
+The standard library reference intensifies that problem. The library is not one application that can be developed from beginning to end. It consists of many packages that expose different parts of a common set of abstractions. A reader who understands how an interface value works is better prepared to reason about a stream wrapper. A reader who understands the lifetime of a slice's backing storage is better prepared to use borrowed buffers. The same foundations support dozens of later topics.
+
+This has consequences for the organization of the book. A chapter boundary is not necessarily a conceptual boundary. A subject can have one canonical explanation and many legitimate uses elsewhere.
+
+The more connections a book has, the less effective it is to think of chapters as independent documents. They are independently editable units of a much larger instructional system.
+
+That was the motivation for Bibliomatics. I wanted a way to make these relationships visible without forcing authors to replace their existing editors, manuscript formats, source repositories or rendering tools with a new publishing platform.
+
+## From authoring pressure to system design
+
+The design is easiest to understand in terms of the questions it is intended to answer. Each of the following pressures has a corresponding mechanism in Bibliomatics or in the book's integration of it.
+
+| Pressure encountered in technical publishing | Design response |
+|---|---|
+| A chapter assumes knowledge introduced somewhere else. | Explicit concept definitions and prerequisite relationships. |
+| The book is written in a different order from its reading order. | Planned destinations and validation against the canonical manuscript. |
+| One topic appears in many packages or contexts. | Stable section identities, canonical concept homes and related subject entries. |
+| Source examples, displayed listings and explanations can diverge. | Registered executable examples, tagged source includes and expected outputs. |
+| API documentation changes while the manuscript is being developed. | Versioned inventories, selected coverage plans and declaration fingerprints. |
+| A review finding applies to a particular statement and revision. | Technical claim records, evidence references and explicit dispositions. |
+| The same material must survive a change in layout or edition. | Stable destinations and derived indexes, with verification against rendered outputs. |
+| A previous verification result may no longer describe the current book. | Declared inputs, content identities and verification receipts. |
+
+These are not all problems of the same kind. Some are pedagogical, some are structural, some concern execution and others concern evidence. Combining them into a single notion of "document correctness" would hide distinctions that are important to the author.
+
+The design therefore gives them separate representations and checks. It also preserves a distinction between obligations a machine can evaluate and decisions that require editorial judgment.
+
+This is a retrospective explanation of the design pressures, rather than a claim that the components were implemented in the order presented here.
 
 ## A publication has dependencies
 
@@ -135,7 +174,13 @@ The standard library is a particularly good example of why an author needs an ex
 
 A package may expose dozens or hundreds of declarations. Some deserve sustained explanations, some belong together under a single capability, and some should only be mentioned in the context of a more appropriate abstraction. Reproducing the API documentation in print would be both impractical and of questionable educational value.
 
+This is a different pressure from the one presented by an application-oriented book. In an application book, the author's examples naturally determine which parts of a library are relevant. In a reference, the library itself imposes a much larger set of possible obligations, and silence about a facility may represent a deliberate decision or an accidental omission.
+
 The process begins with an inventory of what exists in the pinned version of Go. We then select the declarations that the book intends to teach. These are different sets.
+
+The generic inventory model in Bibliomatics deliberately does not assume that every declaration must receive written coverage. It can reconcile planned, drafted, reviewed, complete and explicitly excluded dispositions. The book determines the policy that selects and groups the declarations. This is how we avoid confusing an inventory of available APIs with a curriculum.
+
+A declaration fingerprint also makes a specific kind of change visible. If an API's signature or its versioned inventory identity changes, the fingerprint attached to a previously reviewed coverage entry can become stale. The author has to review the affected treatment rather than silently carry an old disposition over to a new contract. A fingerprint is evidence about the declaration; the accuracy of the explanation and the freshness of its review still require separate consideration.
 
 For a buffered I/O chapter, an author might select reader construction, lookahead, partial reads, delimiter handling, scanner configuration, split functions, buffered output and composition. Individual declarations are assigned to the capabilities that explain them.
 
@@ -160,7 +205,11 @@ A coverage row establishes that a selected API has a registered treatment. It do
 
 Technical books often contain short examples that appear to be independent fragments of text. In reality, the reader expects them to behave like programs.
 
+A book creates two representations of a program: the code that a developer can execute and the listing that a reader sees. Maintaining these separately creates a synchronization obligation. The complete example may have been fixed while the printed fragment still presents the previous behavior.
+
 I prefer to keep the source of an example outside the manuscript and include selected regions of it when rendering. The complete program can then be formatted, compiled and tested using its normal development tools.
+
+The source region is important here. A useful teaching listing is often much smaller than a complete executable program. It should be possible to show just the operations relevant to an explanation without sacrificing the ability to test the complete program. Tagged includes make the two representations part of one source lifecycle rather than two separately edited artifacts.
 
 Here is a small, independent example constructed for this article:
 
@@ -225,7 +274,13 @@ A sentence explaining the naming convention of a type is different from a statem
 
 Some assertions come directly from a public contract. Others describe an implementation and require a version qualification. A few need a focused experiment to resolve an ambiguity.
 
+A chapter is too large a unit for many verification questions. If a reviewer confirms one assertion about a read operation, it does not follow that the rest of the chapter is correct. If I later revise another assertion about the same operation, the old review may no longer cover the statement that the reader will encounter.
+
+That pressure explains why technical claims have their own identity in the system instead of being represented exclusively by a chapter-level review flag.
+
 We record material technical claims as reviewable entries associated with their location, evidence and status. The registry makes pending assertions discoverable. It allows reviewers to work on bounded sets of claims and return explicit dispositions.
+
+This also changes the nature of a disagreement. Instead of debating whether an entire section is accurate, a reviewer can point to the particular assertion, distinguish its public-contract or implementation basis, and record why the available evidence is insufficient. The resulting revision can be much more precise.
 
 For example, the Go documentation promises a validity interval for the slice returned by a buffered reader's Peek method. A reviewer can examine that contract, the actual explanation of borrowed storage and the accompanying example. An assertion about a specific internal read path may instead require reading the implementation in the pinned Go release.
 
@@ -235,9 +290,123 @@ Bibliomatics supplies the editorial registry and structured inspection. Our revi
 
 Without structured claim tracking, this is one of the hardest parts of a large reference to manage. The author may remember that a chapter was reviewed but not which assertion was independently checked, against which version, or whether subsequent changes invalidated the original review.
 
-## 4. Forward references stop being guesswork
+## 4. Concepts have relationships, not just locations
 
-A book is usually written in an order that differs from its reading order.
+The concept prerequisite graph is one of the clearest examples of a feature shaped by the requirements of a technical book.
+
+The problem is not simply finding every occurrence of a word. Knowing that a section mentions an interface does not tell me whether the reader needs to understand interface semantics in order to follow the argument. Knowing that a chapter links to another chapter does not tell me which explanation should come first.
+
+Consider an explanation of borrowed storage in a buffered reader. A reader needs to understand that a slice describes a region of backing storage and that another operation may reuse that storage. An explanation of tokenization can then build on the same distinction when it discusses whether a scanner's current token can be retained.
+
+Without an established conceptual home, there is a temptation to explain slices again in each chapter. That introduces several problems. The repeated explanations consume space, interrupt the immediate subject, and may gradually diverge as the manuscript changes. The alternative of simply referring to an earlier chapter only works if that earlier explanation actually establishes the necessary model.
+
+The problem calls for an explicit distinction between three relationships.
+
+| Relationship | Meaning | Example |
+|---|---|---|
+| Build dependency | A document consumes an input required for its construction. | A chapter includes a source listing. |
+| Cross-reference | A passage directs the reader to another destination. | A scanner discussion links to slice ownership. |
+| Concept prerequisite | Understanding one concept is necessary for understanding another. | Understanding aliasing precedes understanding a borrowed buffer view. |
+
+A forward cross-reference can be entirely appropriate. A build dependency has nothing to do with the order in which a reader learns a concept. A declared prerequisite, however, should be established before the explanation that relies on it in the canonical reading order.
+
+That distinction shaped the concept model in Bibliomatics. It uses a directed graph of explicitly declared concepts, each with a definition location and a list of prerequisites. The graph captures part of the editorial intent independently of the file layout.
+
+Here is an illustrative graph for a small collection of Go concepts. It is constructed for this article, rather than exported from the book.
+
+{{< mermaid >}}
+flowchart TB
+    subgraph foundations["Foundational concepts"]
+        V["Values and storage"]
+        A["Aliasing"]
+        R["Stream read contract"]
+    end
+    subgraph derived["Derived concepts"]
+        B["Borrowed buffer view"]
+        T["Token ownership"]
+        P["Read-ahead"]
+    end
+    subgraph applied["Application"]
+        C["Retaining a token safely"]
+        F["Preserving stream position"]
+    end
+    V --> A
+    A --> B
+    R --> B
+    B --> T
+    T --> C
+    R --> P
+    P --> F
+    style foundations fill:#3A4A5C,stroke:#6b7280,color:#f0f0f0
+    style derived fill:#3A4C43,stroke:#6b7280,color:#f0f0f0
+    style applied fill:#4C4538,stroke:#6b7280,color:#f0f0f0
+{{< /mermaid >}}
+
+Each arrow means that the preceding concept is a declared prerequisite of the next. The concept of aliasing can support several explanations without having to be redefined in each one.
+
+### Making instructional order checkable
+
+The underlying representation is deliberately simple. A small independent example of the toolkit's concept registry looks like this:
+
+```json
+{
+  "aliasing": {
+    "term": "Aliasing",
+    "defined_at": "shared-storage",
+    "requires": []
+  },
+  "borrowed-view": {
+    "term": "Borrowed view",
+    "defined_at": "buffer-views",
+    "requires": ["aliasing"]
+  }
+}
+```
+
+The manuscript identifies where each concept is introduced:
+
+```asciidoc
+[#shared-storage]
+[booktool-defines=aliasing]
+== Shared storage
+
+Two references can designate the same storage.
+
+[#buffer-views]
+[booktool-defines=borrowed-view]
+== Borrowed views
+
+A borrowed view refers to storage managed elsewhere.
+
+[booktool-requires=aliasing]
+A later operation can change what an existing view observes.
+```
+
+Bibliomatics can now compare the declared prerequisite relation with the order of the actual parsed manuscript. If the definition of the borrowed view is moved before the definition of aliasing, the anchor and cross-reference may still be valid, but the concept-order check detects the declared dependency violation.
+
+The graph supports topological ordering, prerequisite layers and diagnostics for cyclic dependencies. A cycle is worth investigating: it may indicate that two concepts have been defined in terms of one another without first establishing a simpler shared foundation. It does not necessarily mean the subject is impossible to teach. It may mean the chosen granularity or definition order needs revision.
+
+A topological order also does not prescribe the complete table of contents. Independent topics can be taught in several valid orders. The author chooses among those orders based on narrative, reader needs and the structure of the subject.
+
+The important point is that the graph makes a particular class of editorial decision inspectable. It can tell me that a declared teaching dependency is violated after a reorganization. It cannot tell me whether the definitions themselves are good, whether the reader will understand them, or whether I forgot to declare an important dependency.
+
+### Why this becomes useful as a reference grows
+
+The graph is useful during writing as well as during verification. Before developing a chapter, I can identify the foundations its explanations depend on. During review, I can distinguish a genuinely missing prerequisite from a concept that has already been established and merely needs a short contextual reminder.
+
+If I revise a foundational concept, its declared dependents provide candidates for closer inspection. I still have to assess the prose, but I have a more useful starting point than searching a large manuscript for every occurrence of a term.
+
+The toolkit's broader structured inspection model also represents relationships such as document dependencies, sections, editorial claims and coverage. This is valuable because an author rarely asks about a concept entirely in isolation. The questions are usually about where it is taught, what depends on it, which examples demonstrate it, and what evidence exists for the relevant claims.
+
+Those relationships have different meanings and should remain distinguishable. The graph is an inspectable projection of declared and parsed information, not an automatically inferred model of everything the author knows.
+
+The alternative would be to maintain a conceptual map in a separate planning document and continually check whether the manuscript still conforms to it. That is possible for a small book, but increasingly difficult when chapters are developed and reorganized over many months. Connecting the declarations to the actual manuscript is the part that changes the maintenance problem.
+
+For a reproducible demonstration, see Bibliomatics' [concept dependency tutorial](https://github.com/blackwell-systems/bibliomatics/tree/main/examples/concept-dependencies), which contrasts a correct teaching order with a reversed one.
+
+## 5. Forward references stop being guesswork
+
+The other side of conceptual organization is navigation. A book is usually written in an order that differs from its reading order.
 
 An explanation in an early chapter can legitimately refer to material that is planned but has not been drafted. That should not force the author to create an empty placeholder section or disable broken-link checking.
 
@@ -251,7 +420,7 @@ We use the reference information to locate those promises and the chapter plan t
 
 As the manuscript grows, this becomes a practical aid to avoiding repeated explanations and inconsistent terminology.
 
-## 5. Indexes and pagination become derived artifacts
+## 6. Indexes and pagination become derived artifacts
 
 An index is unusually sensitive to change. Adding a paragraph near the beginning of a chapter can move every later page reference, without changing the subject matter of any of those pages.
 
@@ -259,13 +428,15 @@ We keep stable source anchors and derive printed page numbers from the rendered 
 
 Bibliomatics includes an Asciidoctor print-index extension that generates anchors and linked index entries. Our renderer uses paged-media CSS to resolve those anchors to printed page numbers. Metadata-driven glossary, subject, package and API indexes complement the inline occurrence index.
 
+There is a useful continuity with the experience of writing earlier books here. A print index needs to survive the ordinary process of rewriting and moving material. Treating it as a list of manually maintained numbers makes every change to pagination a potential indexing task. A stable destination can survive a change to page numbering, while the printed number must be recomputed for the actual edition.
+
 The book's rendering pipeline emits destination sidecars and checks their relationship to actual PDFs. Bibliomatics also provides a native PDF verification command. We are still reconciling adoption of that command across the book's rendering matrix, so the current consumer checks remain in place.
 
 This is a good example of where the abstraction boundary matters. Bibliomatics supplies reusable index and PDF verification capabilities, while the book owns the edition's page numbering, layout decisions and the remaining integration work.
 
 We can currently render a chapter independently for review. Later, the canonical source chapters can be assembled into a larger volume with different page numbering. Stable source destinations survive that change; the final edition will still require its own pagination and index verification.
 
-## 6. A successful source check does not establish a correct page
+## 7. A successful source check does not establish a correct page
 
 Consider a rendering failure that is particularly relevant to technical publications. A valid Go channel signature contains the literal receive operator:
 
@@ -306,9 +477,9 @@ flowchart LR
 
 Our five-theme setup makes this especially important. One canonical figure produces five variants through the book's own SVG generator. We check generation reproducibility, then inspect the actual rendered figures. Determinism alone would happily reproduce a clipped label five times.
 
-## 7. Evidence has a lifetime
+## 8. Evidence has a lifetime
 
-The most valuable architectural decision may be treating verification evidence as something with explicit inputs.
+The most valuable architectural decision may be treating verification evidence as something with explicit inputs. A project developed over sixteen months cannot depend on every decision remaining fresh in the author's memory. Even a careful reviewer can return to a chapter and have difficulty determining what a prior "passed" status actually meant.
 
 Suppose a chapter was tested and rendered last week. Today we correct one paragraph and a figure. What does last week's successful result tell us about today's revision?
 
@@ -338,7 +509,7 @@ Our review protocol can freeze a candidate, run inexpensive structural checks fi
 
 This is useful even when only one person is working on a book. Over a long project, the version of myself returning to a chapter months later needs the same evidence that another engineer would need to take over a codebase.
 
-## 8. What changes in the author's day
+## 9. What changes in the author's day
 
 The benefit is not that writing becomes mechanical. The benefit is that more of the mechanical work becomes explicit and repeatable.
 
@@ -366,7 +537,7 @@ The problem is that each of those mechanisms has to remain synchronized with the
 
 Bibliomatics gives us common representations and checks across those boundaries. The book-specific scripts can then concentrate on decisions that belong to this book instead of reimplementing generic manuscript validation.
 
-## 9. What Bibliomatics cannot tell me
+## 10. What Bibliomatics cannot tell me
 
 The toolkit cannot tell me whether an explanation of generics makes a difficult type constraint intuitive. A registered definition does not establish that a beginner will understand it. A passing example does not establish that the surrounding discussion addresses the failure cases a reader will encounter in a real program.
 
@@ -392,7 +563,9 @@ Bibliomatics includes a [public publishing example](https://github.com/blackwell
 
 ## Where this leaves the book
 
-The standard library reference is still a work in progress. There are chapters to write, technical claims to review, design decisions to make and a complete edition to assemble.
+*Building AI Agents in Go* gave me the experience to recognize these problems. The standard library reference has given me the sustained pressure needed to turn them into concrete engineering requirements. Bibliomatics is the result of trying to make the second project easier to maintain without sacrificing the standards that made the first project such a valuable learning experience.
+
+The reference is still a work in progress. There are chapters to write, technical claims to review, design decisions to make and a complete edition to assemble.
 
 What has changed is my ability to reason about the work that already exists. I can separate a drafted chapter from a reviewed one, distinguish verified examples from pending assertions, locate promised explanations and preserve the evidence associated with earlier revisions.
 
