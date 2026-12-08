@@ -28,6 +28,8 @@ This is the story of how those pressures translated into the design of Bibliomat
 
 <a href="https://www.packtpub.com/en-us/product/building-ai-agents-in-go-9781809310859"><img src="/images/building-ai-agents-in-go-packt.jpg" alt="Building AI Agents in Go: From the Agent Loop to Production, by Dayna Blackwell, a new release from Packt" width="100%"></a>
 
+**[Buy the book on Gumroad](https://blackwellsystems.gumroad.com/l/go-agents)** · [Leanpub](https://leanpub.com/building-ai-agents-in-go) · [Free sample](https://golang-agents.com/sample/building-ai-agents-in-go-sample-light.pdf) · [Packt edition](https://www.packtpub.com/en-us/product/building-ai-agents-in-go-9781809310859)
+
 Writing *Building AI Agents in Go* gave me a perspective that I could not have acquired by designing a publishing tool in isolation. A technical book must satisfy two audiences: the reader trying to understand a subject for the first time, and the reader returning to the book because they need to solve a particular problem.
 
 The first audience needs a coherent progression. If a later explanation relies on a distinction that the reader has not yet encountered, it may be technically correct and still fail as instruction. The second audience needs reliable entry points into the material, with enough context and navigation to find the missing pieces.
