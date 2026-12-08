@@ -193,6 +193,10 @@ The author determines the teaching scope. Bibliomatics and the book's reconcilia
 | Where is it explained? | Coverage entry and stable section anchor |
 | Has the explanation been reviewed? | Editorial disposition and review evidence |
 
+There is a subtle consequence for progress reporting. Suppose a small reference has drafted 80 of its 100 selected API obligations. Planning another package adds 50 obligations to the selected scope. The reported fraction falls from 80% to roughly 53%, even though no manuscript work was lost. The denominator has changed.
+
+I want to distinguish the inventory of available APIs, the selected obligations so far, the drafted treatments and the independently reviewed treatments. Retained packages whose exact worklists have not yet been selected are another form of outstanding work. Until those worklists exist, a percentage of the selected obligations cannot be interpreted as a percentage of the finished book. A new planning decision should make the remaining work more visible rather than make the project appear to have gone backwards.
+
 Without this arrangement, I would need to maintain and repeatedly reconcile spreadsheets, API documentation, manuscript headings and review notes. Those systems can work, but a change to one of them is unlikely to automatically reveal an inconsistency in another.
 
 With an explicit inventory and coverage model, the book can report missing obligations, unknown declaration IDs and invalid destinations. A reviewer can inspect a known list instead of reconstructing it from prose.
@@ -418,6 +422,10 @@ A cross-reference from an explanation of stream ownership is a teaching obligati
 
 We use the reference information to locate those promises and the chapter plan to record how they will be satisfied. Concept definitions and prerequisite relationships provide another structured view of the manuscript. They describe declared relationships rather than claiming that a machine understands the entire book.
 
+This also informs the order in which I produce chapters. The table of contents describes a path for the reader, not a work schedule for the author. When several chapters are available to develop, I look for the material that makes the best use of established foundations, fulfills promises already made in the manuscript and enables later explanations. A chapter can be a good next production task even if its eventual place in the book is much later.
+
+The stronger test is whether a reader can transfer an earlier contract into a new setting. For example, a general explanation of partial reads and resource ownership should help a reader reason about a file or a network stream. The later explanation needs to identify what remains true and what the new abstraction adds. Merely inserting a cross-reference, or creating an edge in a concept graph, does not teach that relationship. I regard the graph as an aid to identifying these opportunities, not an algorithm for choosing the next chapter.
+
 As the manuscript grows, this becomes a practical aid to avoiding repeated explanations and inconsistent terminology.
 
 ## 6. Indexes and pagination become derived artifacts
@@ -507,6 +515,10 @@ flowchart TB
 
 Our review protocol can freeze a candidate, run inexpensive structural checks first, and only then perform the more expensive rendering and visual inspection. If an early check fails, we correct the underlying issue rather than spend time rendering a known-invalid candidate.
 
+A review can also be blocked by a defect in the verification machinery itself. If a build rule fails before the reviewer reaches the material, it is reasonable to investigate the remaining checks separately to find out whether there are additional problems. Those diagnostic results are valuable, but they do not turn the original failed gate into a pass. I want to retain both facts: what the investigation established and which verification step still needs to succeed on a corrected candidate.
+
+This is why the build and review procedures themselves deserve regression tests. As a small hypothetical example, a publication might require that every generated figure have a corresponding manifest entry. Testing only a matching manifest does not establish that a defective manifest will be rejected. A deliberately missing entry and an extra entry provide two useful negative controls. The mechanism checking the obligation is part of the system we need to trust.
+
 This is useful even when only one person is working on a book. Over a long project, the version of myself returning to a chapter months later needs the same evidence that another engineer would need to take over a codebase.
 
 ## 9. CI turns publication requirements into regression checks
@@ -589,9 +601,37 @@ The benefit is not that writing becomes mechanical. The benefit is that more of 
 
 Before drafting a chapter, we identify the APIs and capabilities it will own, the problems the reader should be able to solve, and the prerequisites it needs. We prepare examples and figures around those capabilities. Then we write the explanation, register the relevant claims and concepts, and run checks.
 
-The technical and editorial review has separate responsibilities: a reviewer can inspect code, another can assess whether the prose teaches an adequate mental model, and another can check continuity with earlier chapters. Evidence and rendered-page review have their own obligations.
+### Establish the example before writing the explanation
+
+I prefer to settle the capability plan and exercise the code before investing in the corresponding prose. This means reading the primary sources for the supported version, working out the cases the reader needs to understand, and verifying that the examples actually exhibit those behaviors. For concurrency and resource lifetimes, a deterministic test of the relevant state transition or failure is often more informative than a successful demonstration of the normal path.
+
+Doing this first changes the writing process. A surprising result can change the planned explanation before that explanation has been repeated in a figure, an exercise and a related chapter. It is cheaper to revise an assumption at the planning or example stage than to propagate a correction through several representations of the same idea. There is still a need to check the finished prose against the examples and primary sources.
+
+### Review the chapter from several perspectives
+
+The technical and editorial review has separate responsibilities. A reader who knows Go well can identify an inaccurate statement without necessarily noticing the prerequisite a beginner is missing. Conversely, an explanation that feels accessible to a beginner can still contain an incorrect generalization.
+
+| Review perspective | Question it should answer |
+|---|---|
+| Beginner | Can a reader with the expected prerequisites predict the result of an unfamiliar example? |
+| Expert code | Does the code demonstrate the contract, including failure cases and ownership boundaries? |
+| Expert prose | Are the claims, qualifications and explanations accurate and clear? |
+| Continuity | Can the reader apply earlier concepts here without learning a conflicting model? |
+| Coverage | Does the treatment satisfy the selected obligations, rather than merely mention the APIs? |
+| Evidence | Can the material observations be independently checked or reproduced? |
+| Layout | Does the actual rendered page communicate the intended material? |
+
+The beginner review is especially important. A useful test of instruction is a new problem with inputs or conditions that the chapter's examples did not already demonstrate. Repeating the original example can show that the reader remembers it. Predicting the behavior of a different example gives the reviewer a better way to examine whether the explanation supports reasoning.
+
+These are review responsibilities, not a claim that seven people independently reviewed each chapter. Reviews can be human or AI-assisted. I distinguish the nature and scope of the review from its result. A reviewer working independently of the draft still needs authoritative sources and reproducible observations; agreement between two models is not independent evidence that a technical assertion is true. Author acceptance remains a separate decision.
+
+### Make the project resumable
 
 The distinction allows production to continue without treating a passing build as editorial acceptance. We can work on a new chapter while a frozen earlier candidate is being reviewed, provided the work and evidence remain distinct.
+
+For a long project, especially one where I use AI-assisted writing and review, the state of the work needs to survive the end of any particular session. The versioned manuscript, production plans, review findings and handoff notes should tell a returning author or reviewer which revision was examined, what was established, what remains blocked and which activity is permitted next. A conversation can help us arrive at a decision, but should not be the only record of it.
+
+I can therefore resume the work by inspecting the current repository and its evidence rather than relying on the recollection of whoever last worked on a chapter. I also want to avoid accumulating disconnected draft branches that eventually need to be reconciled by memory. Integrating coherent increments while keeping review candidates tied to immutable revisions allows the manuscript to advance without invalidating the historical record of what was reviewed.
 
 Here is how I would characterize the practical difference:
 
