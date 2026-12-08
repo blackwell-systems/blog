@@ -4,8 +4,8 @@ date: 2026-12-06
 draft: false
 tags: ["bibliomatics", "publication-engineering", "technical-writing", "technical-publishing", "go", "golang", "standard-library", "developer-tools", "open-source", "asciidoc", "software-engineering", "reproducible-builds", "documentation", "testing", "continuous-integration", "api-coverage", "code-examples", "technical-editing", "quality-assurance", "pdf", "knowledge-graphs", "provenance", "engineering-practices"]
 categories: ["architecture", "tools", "open-source"]
-description: "How writing two technical books shaped Bibliomatics, a publication engineering toolkit for executable examples, concept dependencies, coverage, and evidence."
-summary: "Lessons from Building AI Agents in Go and sixteen months of work on a Go standard library reference shaped Bibliomatics. A case study in the authoring problems behind concept graphs, executable examples, coverage, indexes and source-bound evidence."
+description: "How Bibliomatics applies software engineering to large technical books: executable examples, concept dependencies, claim review, API coverage and reproducible builds."
+summary: "Lessons from Building AI Agents in Go and sixteen months of work on a Go standard library reference shaped Bibliomatics. A case study in maintaining technical knowledge at scale through explicit dependencies, executable examples, evidence-bound review and reproducible publications."
 ---
 
 <a href="https://github.com/blackwell-systems/bibliomatics"><img src="/images/bibliomatics.jpg" alt="Bibliomatics: Agent-Native Publication Engineering" width="100%"></a>
@@ -22,7 +22,9 @@ A chapter on buffered I/O depends on an earlier explanation of stream contracts.
 
 Each relationship is manageable in isolation. Maintaining them across a large reference work is an engineering problem.
 
-This is the story of how those pressures translated into the design of Bibliomatics, why the abstractions take the form they do, and how using the system is changing the economics of maintaining a substantial technical manuscript.
+The question that interests me is whether the size of a technical publication has to determine the rigor with which we maintain it. A reference can grow to hundreds of thousands of words without requiring its author to hold every dependency, technical assertion and outstanding review in working memory. The relationships have to live somewhere more durable than the author's recollection.
+
+I think of this discipline as **editorial engineering**: designing the representations, verification procedures and review boundaries that let a publication retain its integrity as it grows. Bibliomatics supplies reusable infrastructure for that discipline. The book supplies the editorial decisions and the material against which we can evaluate it.
 
 ## What my previous book taught me
 
@@ -51,11 +53,11 @@ The design is easiest to understand in terms of the questions it is intended to 
 | Pressure encountered in technical publishing | Design response |
 |---|---|
 | A chapter assumes knowledge introduced somewhere else. | Explicit concept definitions and prerequisite relationships. |
-| The book is written in a different order from its reading order. | Planned destinations and validation against the canonical manuscript. |
+| The book is written in a different order from its reading order. | Planned destinations, destination ownership and reference regression checks. |
 | One topic appears in many packages or contexts. | Stable section identities, canonical concept homes and related subject entries. |
 | Source examples, displayed listings and explanations can diverge. | Registered executable examples, tagged source includes and expected outputs. |
 | API documentation changes while the manuscript is being developed. | Versioned inventories, selected coverage plans and declaration fingerprints. |
-| A review finding applies to a particular statement and revision. | Technical claim records, evidence references and explicit dispositions. |
+| A technical assertion or review finding applies to particular content. | Claim identities, evidence references, explicit dispositions and controlled status transitions. |
 | The same material must survive a change in layout or edition. | Stable destinations and derived indexes, with verification against rendered outputs. |
 | A previous verification result may no longer describe the current book. | Declared inputs, content identities and verification receipts. |
 
@@ -157,22 +159,30 @@ The toolkit runs locally as a native Go CLI, using external tools for the operat
 
 ## The scale of the problem
 
-At the time of writing, the book is still in production. These aggregate counts describe a December 2026 development checkpoint, not a published edition.
+The book is still in production. The following aggregate counts describe a December 2026 development checkpoint, not a published edition. Source words include manuscript markup and are not a measure of final typeset length.
 
 | Measure | Count |
 |---|---:|
+| Manuscript source words | Approximately 200,500 |
 | Planned chapters | 50 |
-| Chapters with initial manuscripts | 12 |
-| Registered example entries | 122 |
-| Drafted API coverage rows | 303 |
-| Registered technical claims | 739 |
-| Claims with recorded verification | 664 |
-| Canonical technical figures | 84 |
-| Configured SVG theme variants | 420 |
+| Complete initial manuscripts | 22 |
+| Additional chapter in partial draft | 1 |
+| Registered example entries | 235 |
+| Selected API obligations | 1,881 |
+| Drafted API coverage rows | 1,524 |
+| Registered technical claims | 1,394 |
+| Claims with recorded verification | 1,325 |
+| Registered concepts | 209 |
+| Canonical technical figures | 198 |
+| Configured SVG theme variants | 990 |
 
 In one independent verification batch, the production process generated 25 PDFs containing 2,165 rendered pages across five reading themes. That count includes repeated content in different themes. The checks included text extraction, pagination, navigation, index links and page geometry, along with visual inspection at different levels of detail. It does not mean that a human proofreader read 2,165 pages at full size.
 
-Having a manuscript, reviewing it and accepting it for publication are separate states. These numbers establish the scale and recorded status of the work rather than its overall completeness. Nor do they establish a measured speedup over another authoring method. We have not conducted that comparison.
+The scale of the verification matters as much as the scale of the text. In a separate preparation checkpoint, we reproduced all 990 theme-specific figures across three builds. Adding 65 variants left the hashes of the previous 925 unchanged. The new figures also received visual inspection. That is a concrete example of adding material while retaining a testable invariant over the existing publication. It is not a claim that every page of the finished book has been inspected.
+
+Having a manuscript, reviewing it and accepting it for publication are separate states. These figures establish the scale and recorded status of the work rather than its overall completeness. They also illustrate why I want progress to be measured across several independent dimensions. The fact that the manuscript grows does not imply that its verified coverage grows at the same rate.
+
+This is evidence of a substantial working publication pipeline, not proof of unlimited scale or a measured speedup over another authoring method. A quantitative scalability study would also measure verification time, peak memory, storage, cache reuse and the cost of an incremental change as the corpus grows. We have not conducted that comparison.
 
 ## 1. Coverage becomes a tractable problem
 
@@ -298,6 +308,24 @@ The distinction matters because a technically accurate observation can become an
 
 Bibliomatics supplies the editorial registry and structured inspection. Our review procedure establishes what counts as adequate evidence and who can accept a claim. It is a human-directed fact-checking workflow, not automated proof of the truth of arbitrary sentences.
 
+The status transition itself also deserves a contract. A claim should not become verified without a record of what supports that decision. Nor should accepting one review batch inadvertently modify claims outside that batch.
+
+Bibliomatics provides a transactional claim operation for this purpose. Here is an illustrative command using independent example identifiers rather than records from the book:
+
+```bash
+bibliomatics claims promote \
+  --registry metadata/claims.json \
+  --ids reader-boundary,buffer-lifetime \
+  --verified-against "Pinned library documentation and source; independent review at <revision>" \
+  --dry-run
+```
+
+A dry run prints the proposed changes without modifying the registry. After reviewing those changes, the author can execute the same command without `--dry-run`. The operation updates status and provenance together, atomically replaces the file and preserves unrelated rows. A request containing an unknown or repeated identifier, an inappropriate current status or missing evidence is refused as a whole. A complementary `claims reopen` operation returns a verified claim to pending when it needs another review; the old evidence remains in version control history.
+
+The distinction between review and recording is fundamental. The command does not inspect the cited evidence and determine that the assertion is true. It records a decision already made through review. A subsequent registry check validates the affected records and their section destinations. The parser-backed `check` and the faster `document --claims` check enforce the same relevant claim integrity rules, although release completeness is a separate gate.
+
+In the reference project, we have exercised this process against two real batches containing 70 and 58 independently supported claims. Each transaction began with a dry run, used the pinned toolkit, changed only the intended records and passed subsequent verification on its frozen source. Replaying the changes reproduced the recorded registry hashes before the results were reconciled with the advancing manuscript. This is a useful production test of the operation: the review can finish on one revision while new, unreviewed assertions are being written elsewhere, without accidentally promoting those new assertions.
+
 Without structured claim tracking, this is one of the hardest parts of a large reference to manage. The author may remember that a chapter was reviewed but not which assertion was independently checked, against which version, or whether subsequent changes invalidated the original review.
 
 ## 4. Concepts have relationships, not just locations
@@ -420,7 +448,13 @@ The other side of conceptual organization is navigation. A book is usually writt
 
 An explanation in an early chapter can legitimately refer to material that is planned but has not been drafted. That should not force the author to create an empty placeholder section or disable broken-link checking.
 
-The book declares the intended destinations derived from its chapter and package plan. Bibliomatics supports validation against planned destinations, distinguishing a declared future target from an unknown reference. Book-specific review navigation also distinguishes a section that exists elsewhere in the manuscript from a section that is still forthcoming.
+The book declares intended destinations derived from its chapter and package plan. Bibliomatics distinguishes an existing anchor, an explicitly planned future target and an unresolved target. Planned destinations can carry an owner label, such as the chapter responsible for providing the explanation. Book-specific review navigation distinguishes a section that exists elsewhere in the manuscript from a section that is still forthcoming.
+
+A reference report therefore becomes a useful planning input. It can group pending targets by destination chapter, show where the requests originate and report how many reference events each target has accumulated. Parser events are not necessarily a count of every macro spelling in the original text, so the reporting unit must be understood when comparing totals.
+
+The report can also be compared with a reviewed baseline. A previously resolved reference becoming pending or unresolved is a regression; deleting its source reference is not the same as fulfilling the original promise. A deliberate structural change can warrant a reviewed baseline change, but the tool does not treat a lower pending count as inherently better.
+
+This gives draft and release checks different responsibilities. During drafting, explicitly planned references allow a legitimate production sequence. Unknown targets are still failures. At release, pending references must be resolved or the publication's scope revised through an explicit editorial decision.
 
 This lets us ask a useful question when planning the next chapter: what did earlier sections already promise the reader would find there?
 
@@ -444,9 +478,9 @@ Bibliomatics includes an Asciidoctor print-index extension that generates anchor
 
 There is a useful continuity with the experience of writing earlier books here. A print index needs to survive the ordinary process of rewriting and moving material. Treating it as a list of manually maintained numbers makes every change to pagination a potential indexing task. A stable destination can survive a change to page numbering, while the printed number must be recomputed for the actual edition.
 
-The book's rendering pipeline emits destination sidecars and checks their relationship to actual PDFs. Bibliomatics also provides a native PDF verification command. We are still reconciling adoption of that command across the book's rendering matrix, so the current consumer checks remain in place.
+The book's rendering pipeline emits destination sidecars and checks their relationship to actual PDFs. It uses Bibliomatics' native PDF verification alongside consumer-specific checks for the publication's conventions. The reusable verification operates on the rendered artifacts and configured expectations, rather than assuming a particular renderer generated them correctly.
 
-This is a good example of where the abstraction boundary matters. Bibliomatics supplies reusable index and PDF verification capabilities, while the book owns the edition's page numbering, layout decisions and the remaining integration work.
+This is a good example of where the abstraction boundary matters. Bibliomatics supplies reusable index and PDF verification capabilities, while the book owns the edition's page numbering, layout decisions, destination manifests and integration policy.
 
 We can currently render a chapter independently for review. Later, the canonical source chapters can be assembled into a larger volume with different page numbering. Stable source destinations survive that change; the final edition will still require its own pagination and index verification.
 
@@ -491,6 +525,12 @@ flowchart LR
 
 Our five-theme setup makes this especially important. One canonical figure produces five variants through the book's own SVG generator. We check generation reproducibility, then inspect the actual rendered figures. Determinism alone would happily reproduce a clipped label five times.
 
+For a manuscript entry rendered in several themes, Bibliomatics also provides a `pdf-review` command that combines recurring mechanical review checks into one advisory report. Depending on the supplied manifest, it can compare page counts, dimensions, extracted text and destinations; check internal links, detect exposed anchor identifiers and verify print-index expectations. The author can choose to make its findings a gate, but an advisory report is not automatically an acceptance decision.
+
+The distinction is useful when a layout defect affects every theme. If a reference label accidentally prints a raw source identifier, all five PDFs can agree perfectly. The parity check succeeds because the themes agree; the raw-identifier check can still identify the problem. Conversely, an intentional edition design that differs structurally needs a comparison policy appropriate to that design. Each check answers a particular question.
+
+Page inspection remains indispensable. A mechanical report can show that the text is present and the destination resolves, but it cannot establish that the explanation fits the page comfortably or that a figure communicates its intended relationship.
+
 ## 8. Evidence has a lifetime
 
 The most valuable architectural decision may be treating verification evidence as something with explicit inputs. A project developed over sixteen months cannot depend on every decision remaining fresh in the author's memory. Even a careful reviewer can return to a chapter and have difficulty determining what a prior "passed" status actually meant.
@@ -502,6 +542,10 @@ It tells us what was checked on the previous revision. It does not establish tha
 Bibliomatics supports verification receipts that bind declared inputs and generated reports to a run. Its inspection operations can reject stale evidence. The book additionally records exact Git revisions, toolchain identity, artifact hashes and review scope.
 
 There is a distinction between retaining a historical result and asserting that a new result is current. We can preserve a passing run, compare revisions and determine which unchanged evidence remains relevant to a narrowly defined review question. The current candidate still needs fresh verification for changed inputs and applicable gates. We never turn an old receipt into a current one by editing its metadata.
+
+Evidence availability is a separate dimension from a passing result. A native verification run can produce valuable reports without producing a fresh sealed receipt. A missing receipt does not mean the checks failed; it means the stronger receipt-bound evidence is unavailable. Likewise, a report can describe a completed test even if part of its original execution log has been lost. Preserve the distinction, disclose the missing artifact and do not pretend to have independently inspected evidence that is no longer available.
+
+A toolkit change is an input change too. When we adopt a new Bibliomatics revision, we can compare the same manuscript under the old and candidate toolchains. The comparison checks that semantic outputs remain equivalent where expected, that old regression controls still reject their invalid inputs and that rendered artifacts remain consistent. Cache invalidation should force a rebuild when the relevant tool changes, while an identical repeat invocation should reuse the result where the consumer's caching policy permits. This is how we change the production machinery without treating a dependency upgrade as an unexamined leap of faith.
 
 {{< mermaid >}}
 flowchart TB
@@ -535,11 +579,12 @@ A corrected code example, a reorganized chapter or a new package in the manuscri
 
 Bibliomatics is designed to run from a shell, so it fits into the same continuous integration infrastructure we already use for software. There is no separate authoring service that CI needs to access. The CLI works against a checkout of the publication and its versioned configuration.
 
-In the standard library book, the GitHub Actions workflow installs the pinned Go toolchain, bootstraps the pinned Bibliomatics revision and invokes the same Make targets used by the local verification workflow. The following is an abbreviated view of the check commands, with setup and artifact handling omitted:
+In the standard library book, the GitHub Actions workflow installs the pinned Go toolchain, bootstraps the pinned Bibliomatics revision and invokes the same underlying verification targets used by the local workflow. For a chapter candidate, we first establish that its executable tests pass, then run the broader verification and configured quality checks. The following is an abbreviated illustration of the local sequence, with setup and artifact handling omitted:
 
 ```bash
 make bootstrap
-make quality-clean
+make deps
+make test
 make check
 make quality
 ```
@@ -600,6 +645,10 @@ It cannot establish that every explanation is correct or that every relevant rel
 Bibliomatics makes the results available as machine-readable reports and a standalone HTML quality summary. Missing reports are marked as not-run rather than passed, and the quality command does not grant publication approval. This makes it possible to distinguish a stage that failed, a stage that remains incomplete and a stage that was never requested.
 
 The long-term benefit is cumulative. Each useful regression test reduces the amount of previously solved work that an author has to remember to repeat. We can spend more of the next review on the new explanation instead of rediscovering a defect we already understand.
+
+A large manuscript is also a demanding consumer of its verification infrastructure. A seemingly reasonable representation of a destination plan can grow faster than necessary if it repeats ownership metadata for every standalone review entry. A build guard can expose a size or recipe defect before an expensive render begins. These failures are useful design feedback, provided the system reports the blocker accurately and preserves the distinction between the checks that passed and those that never ran.
+
+This is the scalability property I want to demonstrate. Adding a chapter should increase the amount of material to teach and review, but it should not require reconstructing the correctness history of the entire publication by hand. The author can establish new obligations, check the relationships that changed and rerun the appropriate broader gates. The system's computational costs still have to be measured and managed; no corpus is literally without limits.
 
 ## 10. What changes in the author's day
 
@@ -678,7 +727,7 @@ The CLI and CI workflow are the primary verification interfaces. Sometimes, howe
 
 Bibliomatics Studio is an optional, local browser interface for inspecting recorded publication evidence. It uses the same receipt-bound service as the CLI. It does not edit the manuscript, rerun verification or approve a publication.
 
-The [public Studio demonstration](https://github.com/blackwell-systems/bibliomatics/blob/main/docs/guides/demonstrations.md) documents real browser captures from a successful integrated publishing rehearsal. The [six-view capture artifact](https://github.com/blackwell-systems/bibliomatics/actions/runs/47148389947/artifacts/15747017592) contains the overview, concept relationships, coverage, edition comparison, dependency impact and readiness views.
+The [public Studio demonstration](https://github.com/blackwell-systems/bibliomatics/blob/main/docs/guides/demonstrations.md) documents reproducible browser captures from a synthetic publishing rehearsal. The [project README](https://github.com/blackwell-systems/bibliomatics#see-it) also shows a deliberately limited set of authorized captures from the standard library reference: overview, concept relationships, coverage, quality, section readiness and cross-references. Their [capture provenance](https://github.com/blackwell-systems/bibliomatics/blob/main/assets/screenshots/book/provenance.json) identifies the recorded evidence and image hashes. These are historical captures, not a live dashboard of the manuscript's current state.
 
 These views illustrate several of the pressures discussed in this article:
 
@@ -687,9 +736,9 @@ These views illustrate several of the pressures discussed in this article:
 - Edition comparison and recorded page previews connect the source-oriented model to the rendered publication.
 - Dependency impact and readiness expose affected inputs and outstanding obligations without treating successful checks as editorial approval.
 
-The screenshots were captured from the public synthetic publishing fixture, not the private standard library manuscript. They show actual recorded evidence, including incomplete coverage and manual review requirements. Studio remains a development preview; the screenshots demonstrate its existing inspection capabilities rather than certify its accessibility or readiness for every publication.
+The synthetic fixture is independently reproducible and separate from the private standard library manuscript. Both sets of captures show actual recorded evidence, including incomplete coverage and outstanding review requirements. Studio remains a development preview; the screenshots demonstrate inspection capabilities rather than certify accessibility or readiness for every publication. The optional MCP adapter exposes bounded read-only inspection for compatible clients. It does not grant manuscript editing or publication authority.
 
-The [Studio guide](https://github.com/blackwell-systems/bibliomatics/blob/main/docs/guides/studio.md) explains how to reproduce the inspection workflow locally. The archived capture artifact has a retention period, so use the documented demonstration or a current successful public rehearsal if it is no longer available.
+The [Studio guide](https://github.com/blackwell-systems/bibliomatics/blob/main/docs/guides/studio.md) explains how to reproduce the inspection workflow locally.
 
 ## Starting with a smaller publication
 
@@ -699,7 +748,7 @@ If your immediate problem is that examples drift away from the prose, start by e
 
 For a larger reference, add concept prerequisites, editorial claims and version-bound review evidence as those relationships become difficult to manage manually. Establish actual rendered-page checks before relying on generated index numbers.
 
-Bibliomatics includes a [public publishing example](https://github.com/blackwell-systems/bibliomatics/tree/main/examples/acceptance) and a [quickstart](https://github.com/blackwell-systems/bibliomatics/blob/main/docs/quickstart.md). The public example is a separate reproducible fixture, not an extract of the private book. It provides a useful starting point for evaluating the approach on a real manuscript.
+Bibliomatics includes a [public publishing example](https://github.com/blackwell-systems/bibliomatics/tree/main/examples/acceptance) and a [quickstart](https://github.com/blackwell-systems/bibliomatics/blob/main/docs/getting-started/quickstart.md). The public example is a separate reproducible fixture, not an extract of the private book. It provides a useful starting point for evaluating the approach on a real manuscript.
 
 ## Where this leaves the book
 
@@ -713,10 +762,10 @@ That matters more as the book grows. The author should be spending time deciding
 
 I want a technical reference to retain the properties we expect of a well-maintained software system: explicit dependencies, reproducible outputs, meaningful tests and an honest account of what remains unverified.
 
-Bibliomatics gives me an increasingly practical way to pursue that standard.
+The goal is not to make a book fit the limitations of its production system. It is to develop a production system capable of accommodating the depth the subject deserves. The standard library reference is both the book I want to write and a practical test of that proposition. Its eventual quality will depend on the explanations, examples and editorial decisions that reach the reader. Bibliomatics helps me maintain the conditions under which that work can remain rigorous as it grows.
 
 ---
 
 **Project:** [Bibliomatics on GitHub](https://github.com/blackwell-systems/bibliomatics) (Apache 2.0)
 
-**Further reading:** [Adopting an existing manuscript](https://github.com/blackwell-systems/bibliomatics/blob/main/docs/adoption.md), [concepts and prerequisites](https://github.com/blackwell-systems/bibliomatics/blob/main/docs/concepts/concepts.md), and [rendered PDF verification](https://github.com/blackwell-systems/bibliomatics/blob/main/docs/guides/pdf-verification.md).
+**Further reading:** [Adopting an existing manuscript](https://github.com/blackwell-systems/bibliomatics/blob/main/docs/getting-started/adoption.md), [concepts and prerequisites](https://github.com/blackwell-systems/bibliomatics/blob/main/docs/concepts/concepts.md), and [rendered PDF verification](https://github.com/blackwell-systems/bibliomatics/blob/main/docs/guides/pdf-verification.md).
