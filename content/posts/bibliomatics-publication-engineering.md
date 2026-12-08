@@ -8,6 +8,8 @@ description: "How writing two technical books shaped Bibliomatics, a publication
 summary: "Lessons from Building AI Agents in Go and sixteen months of work on a Go standard library reference shaped Bibliomatics. A case study in the authoring problems behind concept graphs, executable examples, coverage, indexes and source-bound evidence."
 ---
 
+<a href="https://github.com/blackwell-systems/bibliomatics"><img src="/images/bibliomatics.jpg" alt="Bibliomatics: Agent-Native Publication Engineering" width="100%"></a>
+
 Writing my previous technical book, *Building AI Agents in Go*, taught me a great deal about writing a book that has to work as both a learning resource and a technical reference. It also changed how I think about the infrastructure an author needs.
 
 I have been working on a reference book for the Go standard library for about sixteen months. The current estimate is somewhere between 1,500 and 2,000 printed pages, although the size is a consequence of the material rather than a target.
