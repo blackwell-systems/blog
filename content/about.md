@@ -9,7 +9,7 @@ showMetadata: false
 
 **Dayna Blackwell** is a software engineer, author, and published researcher. Author of [*Building AI Agents in Go*](https://blackwell-systems.com/books/), published by Packt in November 2026. Founder of [Blackwell Systems](https://github.com/blackwell-systems).
 
-I build production backend systems, AI-native developer tooling, and the research infrastructure that connects tokenizer design to transformer internal organization. 20+ open source projects in Go, Rust, TypeScript, Python, and C, in 13,900+ repositories, with 1.5M+ downloads. More than 130 of them, across 70+ organizations, use it directly; the rest carry GCF through forks and copies of [OmniRoute](https://github.com/cheaper-inference/OmniRoute), which runs the zero-dependency GCF integration I wrote for it. 11 self-published research papers. 50+ PRs merged into Google, Anthropic, HashiCorp, GitHub, Grafana, LangChain, and Stretchr's testify.
+I build production backend systems, AI-native developer tooling, and the research infrastructure that connects tokenizer design to transformer internal organization. 20+ open source projects in Go, Rust, TypeScript, Python, and C, in 13,900+ repositories, with 1.5M+ downloads. More than 130 of them, across 70+ organizations, use it directly; the rest carry GCF through forks and copies of [OmniRoute](https://github.com/cheaper-inference/OmniRoute), which runs the zero-dependency GCF integration I wrote for its compression engine. 11 self-published research papers. 50+ PRs merged into Google, Anthropic, HashiCorp, GitHub, Grafana, LangChain, and Stretchr's testify.
 
 ---
 
