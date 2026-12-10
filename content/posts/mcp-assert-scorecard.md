@@ -181,7 +181,7 @@ Same YAML files work across Vitest, pytest, and the CLI. No framework lock-in.
 
 ## Adoption
 
-**[WYRE](https://github.com/wyre-technology)** built a shared baseline workflow around `mcp-assert-action` and deployed it across 39 MCP server repos (25 when this post was first published) (Autotask, Proofpoint, Datto RMM, Huntress, Mimecast, Xero, and more). Every server inherits the same assertion template via a reusable GitHub Actions workflow. This is exactly the pattern mcp-assert was designed for: one test standard, many servers.
+**[WYRE](https://wyretechnology.com/)** built a shared baseline workflow around `mcp-assert-action` and deployed it across 39 MCP server repos (25 when this post was first published) (Autotask, Proofpoint, Datto RMM, Huntress, Mimecast, Xero, and more). Every server inherits the same assertion template via a reusable GitHub Actions workflow. This is exactly the pattern mcp-assert was designed for: one test standard, many servers.
 
 The [GitHub Action](https://github.com/blackwell-systems/mcp-assert-action) ([Marketplace](https://github.com/marketplace/actions/mcp-assert)) makes this a 5-line workflow file for any MCP server.
 
