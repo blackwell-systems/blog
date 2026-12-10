@@ -157,26 +157,25 @@ The toolkit runs locally as a native Go CLI, using external tools for the operat
 
 ## The scale of the problem
 
-The book is still in production. The following aggregate counts describe a December 2026 development checkpoint, not a published edition. Source words include manuscript markup and are not a measure of final typeset length.
+The book is still in production. The following aggregate counts describe the 10 December 2026 development checkpoint, not a published edition. Source words include manuscript markup and are not a measure of final typeset length.
 
 | Measure | Count |
 |---|---:|
-| Manuscript source words | Approximately 200,500 |
+| Manuscript source words | Approximately 263,000 |
 | Planned chapters | 50 |
-| Complete initial manuscripts | 22 |
-| Additional chapter in partial draft | 1 |
-| Registered example entries | 235 |
-| Selected API obligations | 1,881 |
-| Drafted API coverage rows | 1,524 |
-| Registered technical claims | 1,394 |
-| Claims with recorded verification | 1,325 |
-| Registered concepts | 209 |
-| Canonical technical figures | 198 |
-| Configured SVG theme variants | 990 |
+| Complete initial manuscripts | 27 |
+| Registered example entries | 285 |
+| Selected API obligations | 2,335 |
+| Drafted API coverage rows | 2,138 |
+| Registered technical claims | 1,773 |
+| Claims with recorded verification | 1,724 |
+| Registered concepts | 268 |
+| Canonical technical figures | 264 |
+| Configured SVG theme variants | 1,320 |
 
 In one independent verification batch, the production process generated 25 PDFs containing 2,165 rendered pages across five reading themes. That count includes repeated content in different themes. The checks included text extraction, pagination, navigation, index links and page geometry, along with visual inspection at different levels of detail. It does not mean that a human proofreader read 2,165 pages at full size.
 
-The scale of the verification matters as much as the scale of the text. In a separate preparation checkpoint, we reproduced all 990 theme-specific figures across three builds. Adding 65 variants left the hashes of the previous 925 unchanged. The new figures also received visual inspection. That is a concrete example of adding material while retaining a testable invariant over the existing publication.
+The scale of the verification matters as much as the scale of the text. In an earlier preparation checkpoint, we reproduced all 990 theme-specific figures that existed at the time across three builds. Adding 65 variants left the hashes of the previous 925 unchanged. The new figures also received visual inspection. That is a concrete example of adding material while retaining a testable invariant over the existing publication.
 
 Having a manuscript, reviewing it and accepting it for publication are separate states. These figures also illustrate why I want progress to be measured across several independent dimensions. The fact that the manuscript grows does not imply that its verified coverage grows at the same rate.
 
@@ -322,7 +321,7 @@ A dry run prints the proposed changes without modifying the registry. After revi
 
 The distinction between review and recording is fundamental. The command does not inspect the cited evidence and determine that the assertion is true. It records a decision already made through review. A subsequent registry check validates the affected records and their section destinations. The parser-backed `check` and the faster `document --claims` check enforce the same relevant claim integrity rules, although release completeness is a separate gate.
 
-In the reference project, we have exercised this process against two real batches containing 70 and 58 independently supported claims. Each transaction began with a dry run, used the pinned toolkit, changed only the intended records and passed subsequent verification on its frozen source. Replaying the changes reproduced the recorded registry hashes before the results were reconciled with the advancing manuscript. This is a useful production test of the operation: the review can finish on one revision while new, unreviewed assertions are being written elsewhere, without accidentally promoting those new assertions.
+In the reference project, we have exercised this process against four real batches containing 70, 58, 80 and 90 independently supported claims. Each transaction began with a dry run, used the pinned toolkit, changed only the intended records and passed subsequent verification on its frozen source. Replaying the changes reproduced the recorded registry hashes before the results were reconciled with the advancing manuscript. This is a useful production test of the operation: the review can finish on one revision while new, unreviewed assertions are being written elsewhere, without accidentally promoting those new assertions.
 
 Without structured claim tracking, this is one of the hardest parts of a large reference to manage. The author may remember that a chapter was reviewed but not which assertion was independently checked, against which version, or whether subsequent changes invalidated the original review.
 
