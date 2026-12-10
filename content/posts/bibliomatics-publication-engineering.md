@@ -65,8 +65,6 @@ These are not all problems of the same kind. Some are pedagogical, some are stru
 
 The design therefore gives them separate representations and checks. It also preserves a distinction between obligations a machine can evaluate and decisions that require editorial judgment.
 
-This is a retrospective explanation of the design pressures, rather than a claim that the components were implemented in the order presented here.
-
 ## A publication has dependencies
 
 Software engineers are accustomed to working with systems whose parts depend on other parts. We have compilers, tests, dependency graphs, build systems and version control to help us understand those relationships.
@@ -178,9 +176,9 @@ The book is still in production. The following aggregate counts describe a Decem
 
 In one independent verification batch, the production process generated 25 PDFs containing 2,165 rendered pages across five reading themes. That count includes repeated content in different themes. The checks included text extraction, pagination, navigation, index links and page geometry, along with visual inspection at different levels of detail. It does not mean that a human proofreader read 2,165 pages at full size.
 
-The scale of the verification matters as much as the scale of the text. In a separate preparation checkpoint, we reproduced all 990 theme-specific figures across three builds. Adding 65 variants left the hashes of the previous 925 unchanged. The new figures also received visual inspection. That is a concrete example of adding material while retaining a testable invariant over the existing publication. It is not a claim that every page of the finished book has been inspected.
+The scale of the verification matters as much as the scale of the text. In a separate preparation checkpoint, we reproduced all 990 theme-specific figures across three builds. Adding 65 variants left the hashes of the previous 925 unchanged. The new figures also received visual inspection. That is a concrete example of adding material while retaining a testable invariant over the existing publication.
 
-Having a manuscript, reviewing it and accepting it for publication are separate states. These figures establish the scale and recorded status of the work rather than its overall completeness. They also illustrate why I want progress to be measured across several independent dimensions. The fact that the manuscript grows does not imply that its verified coverage grows at the same rate.
+Having a manuscript, reviewing it and accepting it for publication are separate states. These figures also illustrate why I want progress to be measured across several independent dimensions. The fact that the manuscript grows does not imply that its verified coverage grows at the same rate.
 
 This is evidence of a substantial working publication pipeline, not proof of unlimited scale or a measured speedup over another authoring method. A quantitative scalability study would also measure verification time, peak memory, storage, cache reuse and the cost of an incremental change as the corpus grows. We have not conducted that comparison.
 
@@ -436,7 +434,7 @@ If I revise a foundational concept, its declared dependents provide candidates f
 
 The toolkit's broader structured inspection model also represents relationships such as document dependencies, sections, editorial claims and coverage. This is valuable because an author rarely asks about a concept entirely in isolation. The questions are usually about where it is taught, what depends on it, which examples demonstrate it, and what evidence exists for the relevant claims.
 
-Those relationships have different meanings and should remain distinguishable. The graph is an inspectable projection of declared and parsed information, not an automatically inferred model of everything the author knows.
+Those relationships have different meanings and should remain distinguishable.
 
 The alternative would be to maintain a conceptual map in a separate planning document and continually check whether the manuscript still conforms to it. That is possible for a small book, but increasingly difficult when chapters are developed and reorganized over many months. Connecting the declarations to the actual manuscript is the part that changes the maintenance problem.
 
@@ -460,7 +458,7 @@ This lets us ask a useful question when planning the next chapter: what did earl
 
 A cross-reference from an explanation of stream ownership is a teaching obligation as well as a hyperlink. If the later chapter contains the correct anchor but does not explain the promised behavior, structural validation may pass while the editorial obligation remains unfulfilled.
 
-We use the reference information to locate those promises and the chapter plan to record how they will be satisfied. Concept definitions and prerequisite relationships provide another structured view of the manuscript. They describe declared relationships rather than claiming that a machine understands the entire book.
+We use the reference information to locate those promises and the chapter plan to record how they will be satisfied. Concept definitions and prerequisite relationships provide another structured view of the manuscript.
 
 This also informs the order in which I produce chapters. The table of contents describes a path for the reader, not a work schedule for the author. When several chapters are available to develop, I look for the material that makes the best use of established foundations, fulfills promises already made in the manuscript and enables later explanations. A chapter can be a good next production task even if its eventual place in the book is much later.
 
@@ -478,7 +476,7 @@ Bibliomatics includes an Asciidoctor print-index extension that generates anchor
 
 There is a useful continuity with the experience of writing earlier books here. A print index needs to survive the ordinary process of rewriting and moving material. Treating it as a list of manually maintained numbers makes every change to pagination a potential indexing task. A stable destination can survive a change to page numbering, while the printed number must be recomputed for the actual edition.
 
-The book's rendering pipeline emits destination sidecars and checks their relationship to actual PDFs. It uses Bibliomatics' native PDF verification alongside consumer-specific checks for the publication's conventions. The reusable verification operates on the rendered artifacts and configured expectations, rather than assuming a particular renderer generated them correctly.
+The book's rendering pipeline emits destination sidecars bound to each PDF's hash. Printed index numbers are currently checked by the book's own scripts and by page inspection. Bibliomatics' native PDF verification has reconciled the book's index rows in trials, but the book has not adopted it yet. That verification operates on the rendered artifacts and configured expectations, rather than assuming a particular renderer generated them correctly.
 
 This is a good example of where the abstraction boundary matters. Bibliomatics supplies reusable index and PDF verification capabilities, while the book owns the edition's page numbering, layout decisions, destination manifests and integration policy.
 
@@ -545,7 +543,9 @@ There is a distinction between retaining a historical result and asserting that 
 
 Evidence availability is a separate dimension from a passing result. A native verification run can produce valuable reports without producing a fresh sealed receipt. A missing receipt does not mean the checks failed; it means the stronger receipt-bound evidence is unavailable. Likewise, a report can describe a completed test even if part of its original execution log has been lost. Preserve the distinction, disclose the missing artifact and do not pretend to have independently inspected evidence that is no longer available.
 
-A toolkit change is an input change too. When we adopt a new Bibliomatics revision, we can compare the same manuscript under the old and candidate toolchains. The comparison checks that semantic outputs remain equivalent where expected, that old regression controls still reject their invalid inputs and that rendered artifacts remain consistent. Cache invalidation should force a rebuild when the relevant tool changes, while an identical repeat invocation should reuse the result where the consumer's caching policy permits. This is how we change the production machinery without treating a dependency upgrade as an unexamined leap of faith.
+A receipt says that a whole run has gone stale. A claim or a review can now say which part has. Bibliomatics can bind a verified claim to its section's content fingerprint and to a digest of the examples and figure sources that section depends on. Review records carry the same fingerprints. After a one-sentence correction, only that section's claims and reviews become stale. Unchanged sections, with their examples and their figures in every theme, stay fresh. The binding records the author's statement about what was verified, not a new review. It also has limits: it does not yet cover shared document attributes, configuration or fixtures in nested directories, so "fresh" helps decide what to re-examine rather than replacing that judgment.
+
+A toolkit change is an input change too. When we adopt a new Bibliomatics revision, we can compare the same manuscript under the old and candidate toolchains. We split the upgrade into separate candidates: an unchanged baseline, a change to the pinned revision alone, then the configuration changes that use its new features. Each is verified independently from a clean checkout, so a difference in output can be attributed to the pin or to the configuration rather than to both at once. The comparison checks that semantic outputs remain equivalent where expected, that every generated figure hash is unchanged, that old regression controls still reject their invalid inputs and that rendered artifacts remain consistent. Cache invalidation should force a rebuild when the relevant tool changes, while an identical repeat invocation should reuse the result where the consumer's caching policy permits. This is how we change the production machinery without treating a dependency upgrade as an unexamined leap of faith.
 
 {{< mermaid >}}
 flowchart TB
@@ -648,7 +648,7 @@ The long-term benefit is cumulative. Each useful regression test reduces the amo
 
 A large manuscript is also a demanding consumer of its verification infrastructure. A seemingly reasonable representation of a destination plan can grow faster than necessary if it repeats ownership metadata for every standalone review entry. A build guard can expose a size or recipe defect before an expensive render begins. These failures are useful design feedback, provided the system reports the blocker accurately and preserves the distinction between the checks that passed and those that never ran.
 
-This is the scalability property I want to demonstrate. Adding a chapter should increase the amount of material to teach and review, but it should not require reconstructing the correctness history of the entire publication by hand. The author can establish new obligations, check the relationships that changed and rerun the appropriate broader gates. The system's computational costs still have to be measured and managed; no corpus is literally without limits.
+This is the scalability property I want to demonstrate. Adding a chapter should increase the amount of material to teach and review, but it should not require reconstructing the correctness history of the entire publication by hand. Section-level freshness for claims and reviews is the mechanism intended to make that true; we have not yet measured its cost at the scale of the whole book. The author can establish new obligations, check the relationships that changed and rerun the appropriate broader gates. The system's computational costs still have to be measured and managed; no corpus is literally without limits.
 
 ## 10. What changes in the author's day
 
@@ -736,7 +736,7 @@ These views illustrate several of the pressures discussed in this article:
 - Edition comparison and recorded page previews connect the source-oriented model to the rendered publication.
 - Dependency impact and readiness expose affected inputs and outstanding obligations without treating successful checks as editorial approval.
 
-The synthetic fixture is independently reproducible and separate from the private standard library manuscript. Both sets of captures show actual recorded evidence, including incomplete coverage and outstanding review requirements. Studio remains a development preview; the screenshots demonstrate inspection capabilities rather than certify accessibility or readiness for every publication. The optional MCP adapter exposes bounded read-only inspection for compatible clients. It does not grant manuscript editing or publication authority.
+Both sets of captures show actual recorded evidence, including incomplete coverage and outstanding review requirements. Studio remains a development preview. The optional MCP adapter exposes bounded read-only inspection for compatible clients. It does not grant manuscript editing or publication authority.
 
 The [Studio guide](https://github.com/blackwell-systems/bibliomatics/blob/main/docs/guides/studio.md) explains how to reproduce the inspection workflow locally.
 
