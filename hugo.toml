@@ -31,7 +31,7 @@ enableInlineShortcodes = true
       inline = [['\(', '\)']]
 
 [params]
-  description = 'Building the agentic stack and publishing the proof: systems, open source, and evidence-first engineering by Dayna Blackwell.'
+  description = 'Engineering leader and software architect across the agentic stack. Dayna Blackwell, founder of Blackwell Systems: GCF, agent-lsp, MCP tooling and the measurements behind them.'
   keywords = ['gcf', 'agent-lsp', 'mcp', 'claude code', 'agentic stack', 'developer tools', 'go', 'evidence-first', 'open source', 'systems architecture']
   defaultTheme = 'dark'
   disableThemeToggle = true
@@ -51,7 +51,7 @@ enableInlineShortcodes = true
 
   [params.homeInfoParams]
     Title = 'Blackwell Systems'
-    Content = 'Technical writing on developer tools, automation, and systems programming.'
+    Content = 'Building the agentic stack, publishing the proof.'
 
 [sitemap]
   changefreq = 'weekly'
