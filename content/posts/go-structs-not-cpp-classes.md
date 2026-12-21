@@ -6,6 +6,7 @@ tags: ["go", "cpp", "c++", "structs", "classes", "memory-layout", "performance",
 categories: ["programming", "architecture"]
 description: "Go structs and C++ classes occupy similar modeling roles but commonly lead to different hardware execution patterns. From memory layout to CPU cache behavior, language defaults shape what the processor actually executes."
 summary: "Structs with methods look like classes, but the hardware tells a different story. Go makes contiguous values + static calls the path of least resistance. In inheritance-heavy C++ designs, you often end up with pointers + virtual dispatch + scattered memory. This isn't syntax - it's what the CPU executes."
+stdlib: "covers structs and what copying them costs in chapter 3, and methods, interfaces, and embedding in chapter 4."
 ---
 
 This is a follow-up to [How Multicore CPUs Changed Object-Oriented Programming]({{< relref "multicore-killed-oop.md" >}}), which generated significant discussion about whether modern languages truly differ from classical OOP.

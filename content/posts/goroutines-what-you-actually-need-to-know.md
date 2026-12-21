@@ -6,6 +6,7 @@ tags: ["go", "golang", "goroutines", "concurrency", "scheduler", "csp", "channel
 categories: ["programming", "concurrency"]
 description: "Every concurrency model in every language is a different answer to the same physical constraint: you have more work than cores, and most of that work is waiting. This is the article that lays bare the entire landscape."
 summary: "Go, Node.js, Java virtual threads, Erlang, Rust, Python, Kotlin: each language's concurrency model is a different engineering trade-off against the same physics. This article builds the framework for understanding all of them, starting from the OS scheduler and working upward."
+stdlib: "covers the Go scheduler, channels, `select`, and the memory model in chapter 7, and the `sync` package in chapter 10."
 ---
 
 Every language with a concurrency story is solving the same physical problem: you have more concurrent tasks than CPU cores, and most of those tasks spend most of their time waiting. Waiting for a database to respond, a network packet to arrive, a disk seek to complete. The CPU is idle while the work sits in the kernel.

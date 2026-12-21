@@ -6,6 +6,7 @@ tags: ["concurrency", "go", "debugging", "goroutines", "static-analysis", "runti
 categories: ["programming", "debugging", "best-practices"]
 description: "Concurrency bugs fall into three distinct classes: behavioral, resource, and structural. Runtime tools and visual debuggers help with the first two. The third class, missing safety code, is invisible to any runtime tool in any language. Here's why, and what to do about it."
 summary: "Would a visual debugger like gotrace have caught three concurrency bugs found via static code reading in a production Go library? The answer reveals a fundamental taxonomy that holds across all programming languages."
+stdlib: "covers data races, cancellation, and stopping goroutines in chapter 7, the `sync` package in chapter 10, and profiling in chapter 45."
 ---
 
 You found a concurrency bug. You reach for a tool: the race detector, a goroutine visualizer, a thread profiler. Sometimes it helps. Sometimes you stare at a perfectly clean trace and the bug is still there.

@@ -6,6 +6,7 @@ tags: ["go", "golang", "api-design", "error-handling", "http", "rest-api", "chi"
 categories: ["go-libraries", "tutorials"]
 description: "Standardize HTTP error responses in Go with err-envelope. Works with net/http, Chi, Gin, and Echo. Get machine-readable error codes, field validation, trace IDs, and retry signals for better API error handling."
 summary: "Stop returning errors as plain text. Learn how to implement consistent, structured HTTP error responses in Go with support for Chi router, Gin framework, and Echo framework. Includes field-level validation and trace IDs."
+stdlib: "covers errors in chapter 5, `net/http` servers and clients in chapter 38, and JSON in chapter 26."
 ---
 
 Your Go API returns errors in three different formats. Your mobile app needs three parsing strategies to handle them all.

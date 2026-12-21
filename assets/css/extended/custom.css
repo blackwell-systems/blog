@@ -546,3 +546,28 @@ body::after {
     margin: 0 auto 1.25rem;
   }
 }
+
+/* The Go Standard Library, at the end of a Go post
+   (layouts/_partials/extend_post_content.html). */
+.book-card {
+  display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 1.5rem; align-items: center;
+  max-width: var(--measure-text); margin: 3rem 0 2rem; padding: 1.5rem;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
+}
+.book-card-cover img { display: block; width: 100%; height: auto; margin: 0; border-radius: 3px; }
+.book-card-text p { margin: 0 0 .5rem; color: var(--content); font-size: 1.05rem; line-height: 1.55; }
+.book-card-text p a { color: var(--accent-hi); text-decoration: underline; text-underline-offset: 3px; }
+.book-card-text cite { font-style: italic; }
+.book-card-text code { padding: .1em .35em; background: var(--code-bg); border-radius: 3px; font: .9em var(--font-mono); }
+.book-card-text .book-card-label { color: var(--accent); font: 500 .8rem/1.4 var(--font-mono); }
+.book-card-text .book-card-facts { color: var(--secondary); font-size: .92rem; }
+.book-card-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1rem; }
+.book-card-actions a { padding: .55rem 1.1rem; border: 1px solid var(--accent); border-radius: 4px; font: 500 .95rem var(--font-sans); text-align: center; }
+.book-card-actions .book-card-buy { background: var(--accent); color: var(--bg); }
+.book-card-actions .book-card-buy:hover { background: var(--accent-hi); }
+.book-card-actions .book-card-sample { color: var(--ink); border-color: var(--secondary); }
+.book-card-actions .book-card-sample:hover { border-color: var(--ink); }
+@media (max-width: 30rem) {
+  .book-card { grid-template-columns: 4rem minmax(0, 1fr); gap: 1rem; padding: 1rem; align-items: start; }
+  .book-card-actions a { flex: 1 1 100%; }
+}

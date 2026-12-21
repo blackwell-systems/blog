@@ -6,6 +6,7 @@ tags: ["go", "golang", "interfaces", "type-system", "structural-typing", "design
 categories: ["programming", "go"]
 description: "Go's implicit interface satisfaction means you can implement interfaces without knowing they exist. Learn how structural typing enables accidental implementation and when it's brilliant vs problematic."
 summary: "You write a struct with a Write method. Three months later, you discover it implements io.Writer. You never declared this. How did it happen? Exploring Go's implicit interfaces and the power of accidental implementation."
+stdlib: "covers interfaces in chapter 4: implicit satisfaction, method sets, type assertions, and the nil pointer that makes an interface non-nil."
 ---
 
 You're building a custom logger. You write this:

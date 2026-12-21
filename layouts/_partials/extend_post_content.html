@@ -1,0 +1,22 @@
+{{- /* The Go Standard Library, at the end of a Go post. A post turns it on
+       with a front matter line, stdlib: the sentence that follows the title,
+       in Markdown, saying what the book covers of the post's topic. */ -}}
+{{- with .Params.stdlib }}
+{{- $slug := "" }}{{ with $.File }}{{ $slug = .BaseFileName }}{{ end }}
+{{- $store := printf "https://blackwellsystems.gumroad.com/l/go-standard-library?utm_source=blog&utm_medium=site&utm_campaign=%s" $slug }}
+<aside class="book-card" aria-label="The Go Standard Library, a book">
+  <a class="book-card-cover" href="https://golang-agents.com/books/#standard-library" tabindex="-1" aria-hidden="true"><picture>
+    <source type="image/webp" srcset="{{ "images/go-standard-library-360.webp" | relURL }}">
+    <img src="{{ "images/go-standard-library-720.jpg" | relURL }}" width="720" height="888" alt="" loading="lazy" decoding="async">
+  </picture></a>
+  <div class="book-card-text">
+    <p class="book-card-label">My book · Go 1.27</p>
+    <p><a href="https://golang-agents.com/books/#standard-library"><cite>The Go Standard Library</cite></a> {{ . | markdownify }}</p>
+    <p class="book-card-facts">50 chapters, 2,397 pages: the PDF in five reading themes, the EPUB, and code you can run.</p>
+    <div class="book-card-actions">
+      <a class="book-card-buy" href="{{ $store | safeURL }}">Buy the book, $49</a>
+      <a class="book-card-sample" href="https://golang-agents.com/sample/the-go-standard-library-sample.pdf">Free sample</a>
+    </div>
+  </div>
+</aside>
+{{- end }}

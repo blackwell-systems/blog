@@ -8,6 +8,7 @@ tags: ["go", "golang", "escape-analysis", "performance", "optimization", "memory
 categories: ["programming", "go"]
 description: "Deep dive into Go's escape analysis: how the compiler decides stack vs heap allocation, when values escape, performance tradeoffs, and how to write allocation-efficient code."
 summary: "The Go compiler decides whether your values live on the stack or heap through escape analysis. Understanding this mechanism explains Go's performance characteristics and helps you write faster code without sacrificing clarity."
+stdlib: "covers pointers, how long a value lives, and what copying costs in chapter 3, and memory and garbage collection measurements in chapter 32."
 ---
 
 In [Part 1]({{< relref "go-values-not-objects.md" >}}), we established that Go treats everything as a value by default. Values are copied, have no hidden metadata, and prefer stack allocation. But there's more to the story.

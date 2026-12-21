@@ -8,6 +8,7 @@ tags: ["go", "golang", "zero-values", "valid-by-default", "null-safety", "memory
 categories: ["programming", "go"]
 description: "Deep dive into Go's zero values: how declaration creates valid values, why Go has no uninitialized state, and how this eliminates entire classes of bugs that plague null-based languages."
 summary: "In Python, undeclared variables don't exist. In Java, local variables can't be used before assignment. In Go, declaration creates a valid value. There is no uninitialized state - every value works from the moment it's declared."
+stdlib: "covers declarations and zero values in chapter 2, and how slices, maps, and pointers behave before you set them in chapter 3."
 ---
 
 In [Part 1]({{< relref "go-values-not-objects.md" >}}), we explored Go's value philosophy and how it differs from Python's objects and Java's classes. [Part 2]({{< relref "go-values-escape-analysis.md" >}}) revealed how escape analysis makes value semantics performant. Now we address a fundamental question about value semantics:
