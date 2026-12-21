@@ -79,9 +79,12 @@
 - [blackdot](https://github.com/blackwell-Systems/blackdot): Dotfiles management system with semantic versioning and cross-platform support
 
 
-## Products
+## Books
 
-- [GCP Emulator Pro](/products/gcp-emulator-pro/): Enterprise-grade local development environment for Google Cloud Platform
+- [The Go Standard Library](/books/#go-standard-library): A practical reference for Go 1.27, 50 chapters
+- [Building AI Agents in Go](/books/#building-ai-agents-in-go): Build an AI agent with Go's standard library, from the agent loop to production
+- [Running Go Agents in Production](/books/#running-go-agents-in-production): Identity, governance, and cost for agents at scale (in progress)
+- [You Don't Know JSON](/books/#you-dont-know-json): JSON schema validation, binary formats, streaming, and security
 
 ## About
 

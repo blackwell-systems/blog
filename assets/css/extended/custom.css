@@ -591,3 +591,29 @@ body::after {
   .book-card { grid-template-columns: 4rem minmax(0, 1fr); gap: 1rem; padding: 1rem; align-items: start; }
   .book-card-actions a { flex: 1 1 100%; }
 }
+
+/* ---- the books page (layouts/books/list.html) ---- */
+.book {
+  display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: var(--sp-6);
+  align-items: start; padding: var(--sp-6) 0; border-bottom: 1px solid var(--line);
+}
+.book:last-child { border-bottom: 0; }
+.books__bar { margin: var(--sp-6) 0 0; }
+.books__bar .sectionbar__label { margin: 0; font: inherit; font-weight: 500; }
+.book__cover img { display: block; width: 100%; height: auto; border-radius: 4px; box-shadow: 0 0 0 1px var(--line-2); }
+.book__text { max-width: 62ch; }
+.book__text p { margin: 0 0 var(--sp-3); color: var(--content); line-height: 1.6; }
+.book__text .book__status { font: 500 var(--fs-1)/1.4 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin-bottom: var(--sp-2); }
+.book__title { margin: 0 0 var(--sp-1, .25rem); font: 700 clamp(26px, 3vw, 36px)/1.1 var(--font-serif); letter-spacing: -.02em; color: var(--ink); }
+.book__text .book__subtitle { color: var(--ink-2); font: 400 var(--fs-6)/1.4 var(--font-serif); }
+.book__text .book__facts { font-size: .92rem; color: var(--secondary); }
+.book__text .book__more { margin: var(--sp-4) 0 0; font-size: .95rem; color: var(--ink-3); }
+.book__text .book__also { margin-top: var(--sp-2); font-size: .88rem; }
+.book__more a { color: var(--accent-hi); text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 48rem) {
+  .book { grid-template-columns: 6.5rem minmax(0, 1fr); gap: var(--sp-4); }
+}
+@media (max-width: 30rem) {
+  .book { grid-template-columns: 1fr; }
+  .book__cover { width: 9rem; }
+}

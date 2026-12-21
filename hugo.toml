@@ -96,10 +96,10 @@ enableInlineShortcodes = true
   weight = 1
   url = "/posts/"
 [[menu.main]]
-  identifier = "products"
-  name = "PRODUCTS"
+  identifier = "books"
+  name = "BOOKS"
   weight = 2
-  url = "/products/"
+  url = "/books/"
 [[menu.main]]
   identifier = "oss"
   name = "OPEN SOURCE"

@@ -1,0 +1,47 @@
+{{- define "main" }}
+<header class="page-header">
+  <h1>{{ .Title }}</h1>
+  {{- with .Description }}<div class="post-description">{{ . }}</div>{{ end }}
+</header>
+{{- /* The books are in the page's front matter, in the order shown; one with
+       coming: true goes under "Coming soon". The first three links are
+       buttons; the rest are plain links, and "also" lists other shops. Covers are static/images/ID-360.webp
+       and ID-720.jpg. */ -}}
+{{- $soon := where .Params.books "coming" true }}
+{{- $out := where .Params.books "coming" "ne" true }}
+{{- range slice (dict "name" "out.now" "books" $out) (dict "name" "coming.soon" "books" $soon) }}
+{{- $name := .name }}
+{{- with .books }}
+<div class="sectionbar books__bar"><h2 class="sectionbar__label">{{ $name }}</h2></div>
+<div class="books">
+  {{- range . }}
+  <article class="book" id="{{ .id }}">
+    <picture class="book__cover">
+      <source type="image/webp" srcset="{{ printf "images/%s-360.webp" .id | relURL }}">
+      <img src="{{ printf "images/%s-720.jpg" .id | relURL }}" alt="Cover of {{ .title }}" loading="lazy" decoding="async">
+    </picture>
+    <div class="book__text">
+      <p class="book__status">{{ .status }}</p>
+      <h3 class="book__title">{{ .title }}</h3>
+      <p class="book__subtitle">{{ .subtitle }}</p>
+      <p>{{ .text }}</p>
+      {{- with .facts }}<p class="book__facts">{{ . }}</p>{{ end }}
+      {{- with .note }}<p>{{ . }}</p>{{ end }}
+      <div class="book-card-actions">
+        {{- range $i, $l := first 3 .links }}
+        <a class="{{ if eq $i 0 }}book-card-buy{{ else }}book-card-sample{{ end }}" href="{{ $l.url | safeURL }}">{{ $l.name }}</a>
+        {{- end }}
+      </div>
+      {{- with after 3 .links }}
+      <p class="book__more">{{ range $i, $l := . }}{{ if $i }} · {{ end }}<a href="{{ $l.url | safeURL }}">{{ $l.name }}</a>{{ end }}</p>
+      {{- end }}
+      {{- with .also }}
+      <p class="book__more book__also">Also at {{ range $i, $l := . }}{{ if $i }}, {{ end }}<a href="{{ $l.url | safeURL }}">{{ $l.name }}</a>{{ end }}</p>
+      {{- end }}
+    </div>
+  </article>
+  {{- end }}
+</div>
+{{- end }}
+{{- end }}
+{{- end }}
