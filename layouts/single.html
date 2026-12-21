@@ -17,7 +17,10 @@
     <div class="post-meta article-meta">
       <span>{{ .Date.Format "02.Jan.2006" | lower }}</span>
       <span>{{ .ReadingTime }} min read</span>
-      {{- with .Params.tags }}<span>{{ delimit (first 4 .) " · " }}</span>{{ end }}
+      {{- $tags := .Params.tags }}
+      {{- range where site.Params.topics "tag" "in" (default slice $tags) }}
+      <a href="{{ printf "/tags/%s/" .tag | relURL }}">{{ .name }}</a>
+      {{- end }}
     </div>
     {{- else }}
     <h1 class="post-title entry-hint-parent">{{ .Title }}</h1>
@@ -51,14 +54,8 @@
   {{- partial "extend_post_content.html" . }}
 
   <footer class="post-footer">
-    {{- $tags := .Language.Params.Taxonomies.tag | default "tags" }}
-    <ul class="post-tags">
-      {{- range ($.GetTerms $tags) }}
-      <li><a href="{{ .Permalink }}">{{ .LinkTitle }}</a></li>
-      {{- end }}
-    </ul>
-    {{- if (.Param "ShowPostNavLinks") }}
-    {{- partial "post_nav_links.html" . }}
+    {{- if eq .Section "posts" }}
+    {{- partial "read_next.html" . }}
     {{- end }}
     {{- if (and site.Params.ShowShareButtons (ne .Params.disableShare true)) }}
     {{- partial "share_icons.html" . -}}

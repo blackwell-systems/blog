@@ -369,14 +369,34 @@ code, kbd, pre, tt { font-family: var(--font-mono); font-feature-settings: "liga
   color: var(--ink-2); font-family: var(--font-serif); font-style: italic;
 }
 
-/* ---- tags ---- */
-.post-tags { margin-top: var(--sp-6); }
-.post-tags li a {
-  font-family: var(--font-mono); font-size: var(--fs-1); text-transform: uppercase;
-  letter-spacing: .06em; color: var(--ink-3);
-  background: transparent; border: 1px solid var(--line-2); border-radius: 2px;
+/* ---- topics: the row on the home page and the lists, and the links
+   under a post's title ---- */
+.topics { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: 0 0 var(--sp-5); }
+.topics a {
+  padding: .45rem .8rem; border: 1px solid var(--line-2); border-radius: 2px;
+  font-family: var(--font-mono); font-size: var(--fs-1); letter-spacing: .06em;
+  text-transform: uppercase; color: var(--ink-2); transition: color .2s, border-color .2s;
 }
-.post-tags li a:hover { color: var(--accent); border-color: var(--accent); }
+.topics a:hover { color: var(--accent); border-color: var(--accent); }
+.topics a[aria-current] { color: var(--bg); background: var(--accent); border-color: var(--accent); }
+.article-meta a { color: var(--accent); }
+.article-meta a:hover { color: var(--accent-hi); text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---- read next, at the end of a post ---- */
+.read-next { margin-top: var(--sp-7); max-width: var(--measure-text); }
+.read-next__label {
+  margin: 0 0 var(--sp-3); padding-bottom: var(--sp-2); border-bottom: 1px solid var(--line-2);
+  font: 500 var(--fs-2)/1.4 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink);
+}
+.read-next__label::before { content: "## "; color: var(--accent); }
+.read-next ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-4); }
+.read-next li a { display: flex; flex-direction: column; gap: var(--sp-2); height: 100%; padding: var(--sp-4); background: var(--surface); border: 1px solid var(--line-2); border-radius: 4px; transition: border-color .2s; }
+.read-next li a:hover { border-color: var(--accent); }
+.read-next__title { font: 700 1.15rem/1.25 var(--font-serif); color: var(--ink); }
+.read-next li a:hover .read-next__title { color: var(--accent); }
+.read-next__dek { font-size: .92rem; line-height: 1.5; color: var(--ink-2); }
+.read-next__meta { margin-top: auto; font: var(--fs-1) var(--font-mono); text-transform: uppercase; color: var(--ink-3); }
+@media (max-width: 768px) { .read-next ul { grid-template-columns: 1fr; } }
 
 /* ============================================================
    LIST / TAXONOMY pages — editorial rows
