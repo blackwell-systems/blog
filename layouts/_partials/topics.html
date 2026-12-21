@@ -1,0 +1,9 @@
+{{- /* The row of topics (params.topics in hugo.toml), each linking to its
+       tag's page. The page being shown is marked. */ -}}
+{{- $here := .RelPermalink }}
+<nav class="topics" aria-label="Topics">
+  {{- range site.Params.topics }}
+  {{- $url := printf "/tags/%s/" .tag | relURL }}
+  <a href="{{ $url }}"{{ if eq $url $here }} aria-current="page"{{ end }}>{{ .name }}</a>
+  {{- end }}
+</nav>

@@ -7,6 +7,7 @@ categories: ["programming", "testing", "best-practices"]
 description: "Coverage-guided fuzzing runs continuously in CI, exploring millions of input combinations and evolving test cases over time. Learn how to set up continuous fuzzing in Go with GitHub Actions, understand corpus evolution, and see real bugs discovered through automated fuzzing."
 summary: "Traditional tests check examples you think of. Fuzzing explores millions of combinations you don't. Coverage-guided fuzzing found two production bugs in goldenthread before release - a UTF-8 corruption issue and a regex escaping bug. Here's how continuous fuzzing works and how to set it up."
 stdlib: "covers the `testing` package in chapter 44: fuzz tests and seed inputs, benchmarks, test helpers, and `testing/synctest`."
+readnext: ["three-classes-of-concurrency-bugs", "rust-testing-comprehensive-guide", "gcp-secret-manager-emulator"]
 ---
 
 You wrote comprehensive tests. Your code has 80% test coverage. All 200 assertions pass. Ship it?

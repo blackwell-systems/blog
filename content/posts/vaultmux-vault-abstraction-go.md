@@ -6,6 +6,7 @@ tags: ["go", "golang", "shell-scripting", "zsh", "secret-management", "bitwarden
 categories: ["go-libraries", "tutorials"]
 description: "I needed multi-vault support without duplicating scripts or breaking existing users--so I designed a vault interface in shell, then ported it 1:1 into Go. Learn about interface-first design, compatibility-preserving rewrites, and when to evolve from shell to Go."
 summary: "Started with Bitwarden-only shell scripts. Needed to support 1Password and pass without breaking anything. Built a shell abstraction layer, then ported it to Go. Same interface, three backends, zero breaking changes."
+readnext: ["gcp-secret-manager-emulator", "go-interfaces-accidental-implementation", "zsh-hooks-guide"]
 ---
 
 ## What I Built

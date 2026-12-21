@@ -1,0 +1,7 @@
+{{- /* The author's name. The theme's version prints the whole setting when
+       params.author is a table with a name, as RSS wants it. */ -}}
+{{- with .Params.author | default site.Params.author }}
+  {{- if reflect.IsMap . }}{{ .name }}
+  {{- else if reflect.IsSlice . }}{{ delimit . ", " }}
+  {{- else }}{{ . }}{{ end }}
+{{- end -}}

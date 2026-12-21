@@ -30,6 +30,18 @@ enableInlineShortcodes = true
       block = [['\[', '\]']]
       inline = [['\(', '\)']]
 
+# "Read next" at the end of a post: the closest posts by series and tags.
+[related]
+  threshold = 5
+  includeNewer = true
+  toLower = true
+  [[related.indices]]
+    name = 'series'
+    weight = 60
+  [[related.indices]]
+    name = 'tags'
+    weight = 100
+
 [params]
   description = 'Engineering leader and software architect across the agentic stack. Dayna Blackwell, founder of Blackwell Systems: GCF, agent-lsp, MCP tooling and the measurements behind them.'
   keywords = ['gcf', 'agent-lsp', 'mcp', 'claude code', 'agentic stack', 'developer tools', 'go', 'evidence-first', 'open source', 'systems architecture']
@@ -45,6 +57,22 @@ enableInlineShortcodes = true
   ShowRelated = true
   mainSections = ['posts']
   footerHtml = '© 2026 Blackwell Systems'
+
+  # The topics offered to readers, in order: the row on the home page and
+  # the lists, and the links under a post's title. Each tag has a page.
+  # Posts can carry any other tags; readers don't see them.
+  topics = [
+    { name = 'Go', tag = 'go' },
+    { name = 'AI agents', tag = 'ai-agents' },
+    { name = 'MCP', tag = 'mcp' },
+    { name = 'JSON', tag = 'json' },
+    { name = 'Rust', tag = 'rust' },
+    { name = 'Python', tag = 'python' },
+    { name = 'Zsh', tag = 'zsh' },
+    { name = 'Performance', tag = 'performance' },
+    { name = 'Testing', tag = 'testing' },
+    { name = 'Open source', tag = 'open-source' },
+  ]
 
   [params.author]
     name = 'Blackwell Systems'

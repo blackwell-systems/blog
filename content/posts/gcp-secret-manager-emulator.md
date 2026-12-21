@@ -6,6 +6,7 @@ tags: ["go", "golang", "gcp", "google-cloud", "secret-manager", "grpc", "testing
 categories: ["go-libraries", "tutorials", "cloud-development"]
 description: "Couldn't find a LocalStack-equivalent for GCP Secret Manager offline testing. Built a lightweight gRPC emulator in Go that implements the official API--no credentials, no network, works with the real SDK. Learn how to build cloud service emulators."
 summary: "Needed offline GCP Secret Manager testing for CI/CD pipelines. Existing solutions were either too heavy or incomplete. Built a standalone gRPC emulator that works with the official Go SDK--zero credentials, zero network calls, 100% local."
+readnext: ["continuous-fuzzing-go", "vaultmux-vault-abstraction-go", "go-interfaces-accidental-implementation"]
 ---
 
 ## The Problem: Testing Cloud Secrets Locally

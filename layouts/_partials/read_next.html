@@ -1,0 +1,43 @@
+{{- /* Three posts to read after this one: the ones its front matter names
+       (readnext: a list of file names without .md), then the later parts of
+       its series, then the closest posts by series and tags. */ -}}
+{{- $page := . }}
+{{- $picks := slice }}
+{{- range .Params.readnext }}
+{{- $name := . }}
+{{- with site.GetPage (printf "/posts/%s" $name) }}
+{{- $picks = $picks | append . }}
+{{- else }}
+{{- errorf "%s: readnext names %q, which is not a post" $page.File.Path $name }}
+{{- end }}
+{{- end }}
+{{- with .Params.series }}
+{{- $order := $page.Params.seriesOrder | default 0 }}
+{{- $parts := where (where site.RegularPages "Section" "posts") "Params.series" "intersect" . }}
+{{- if $order }}
+{{- range sort (where $parts "Params.seriesOrder" "gt" $order) "Params.seriesOrder" }}
+{{- $picks = $picks | append . }}
+{{- end }}
+{{- end }}
+{{- end }}
+{{- range site.RegularPages.Related . }}
+{{- if eq .Section "posts" }}{{ $picks = $picks | append . }}{{ end }}
+{{- end }}
+{{- $next := slice }}
+{{- range $picks }}
+{{- if and (lt (len $next) 3) (ne . $page) (not (in $next .)) }}{{ $next = $next | append . }}{{ end }}
+{{- end }}
+{{- with $next }}
+<section class="read-next" aria-labelledby="read-next-title">
+  <h2 class="read-next__label" id="read-next-title">read.next</h2>
+  <ul>
+    {{- range . }}
+    <li><a href="{{ .RelPermalink }}">
+      <span class="read-next__title">{{ .Title }}</span>
+      <span class="read-next__dek">{{ .Description | default .Summary | plainify | htmlUnescape | truncate 130 }}</span>
+      <span class="read-next__meta">{{ .ReadingTime }} min</span>
+    </a></li>
+    {{- end }}
+  </ul>
+</section>
+{{- end }}
