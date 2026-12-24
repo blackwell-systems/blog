@@ -3,7 +3,7 @@
    Own semantic vocabulary. Dark charcoal + slate-blue accent.
    ============================================================ */
 
-:root, .dark {
+:root, .dark, :root[data-theme="dark"] {
   /* ---- type families ---- */
   --font-serif: 'Fraunces', 'Iowan Old Style', Georgia, serif;
   --font-sans:  'IBM Plex Sans', system-ui, -apple-system, sans-serif;
@@ -44,6 +44,7 @@
   --code-block-bg: #1c1d21;
   --code-bg: #2e2f34;
   --border: #333333;
+  --radius: 4px;   /* one box corner, shared with blackwell-systems.com */
 }
 
 /* ---- base ---- */
@@ -54,7 +55,8 @@ h1, h2, h3, h4 { font-family: var(--font-serif); }
 code, kbd, pre, tt { font-family: var(--font-mono); font-feature-settings: "liga" 0; }
 
 /* ---- header / nav ---- */
-.nav { max-width: var(--measure); margin: 0 auto; }
+.nav, .header-nav { max-width: var(--measure); margin: 0 auto; }
+.logo a { color: var(--ink); }
 .logo a {
   font-family: var(--font-mono);
   font-size: 1rem; font-weight: 700;
@@ -264,7 +266,7 @@ code, kbd, pre, tt { font-family: var(--font-mono); font-feature-settings: "liga
   margin: 2rem 0;
   padding: 2rem 2.5rem;
   background: rgba(37, 38, 39, 0.5);
-  border-radius: 8px;
+  border-radius: var(--radius);
   overflow-x: auto;
   cursor: zoom-in;
   transition: background 0.2s ease;
@@ -572,7 +574,7 @@ body::after {
 .book-card {
   display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 1.5rem; align-items: center;
   max-width: var(--measure-text); margin: 3rem 0 2rem; padding: 1.5rem;
-  background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
 }
 .book-card-cover img { display: block; width: 100%; height: auto; margin: 0; border-radius: 3px; }
 .book-card-text p { margin: 0 0 .5rem; color: var(--content); font-size: 1.05rem; line-height: 1.55; }
@@ -616,4 +618,76 @@ body::after {
 @media (max-width: 30rem) {
   .book { grid-template-columns: 1fr; }
   .book__cover { width: 9rem; }
+}
+
+/* ============================================================
+   Shared with blackwell-systems.com: gutters, focus, selection,
+   footer, code-block overflow, mobile menu
+   ============================================================ */
+
+/* same 20px phone gutter as the main site (the theme drops to 14px) */
+@media (max-width: 768px) {
+  :root, :root[data-theme="dark"] { --gap: 20px; }
+}
+
+/* keyboard focus: one visible ring, never on mouse click */
+:where(a, button, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent-hi);
+  outline-offset: 3px;
+}
+/* the menu clips its overflow, so the ring goes on the label and the menu gets room for it */
+#menu { padding-inline: 8px; margin-inline-end: -8px; }
+#menu li a:focus-visible { outline: none; }
+#menu li a:focus-visible span { color: var(--accent); outline: 2px solid var(--accent-hi); outline-offset: 6px; }
+/* current page: the accent rule only (the theme adds a second underline in the text colour) */
+#menu .active { text-decoration: none; }
+#menu li a:focus-visible span::before,
+#menu li a:focus-visible span::after { transform: scaleX(1); }
+::selection { background-color: rgb(111 162 201 / 35%); color: var(--ink); }
+
+/* footer: hairline and left-aligned on the content column, like the main site's closing row */
+.footer {
+  max-width: var(--measure); margin: var(--sp-8) auto 0;
+  padding: var(--sp-5) var(--gap);
+  text-align: left; font-size: var(--fs-4); line-height: 1.5; color: var(--ink-3);
+  position: relative;
+}
+.footer::before {
+  content: ""; position: absolute; top: 0; left: var(--gap); right: var(--gap);
+  border-top: 1px solid var(--line);
+}
+.footer a { text-decoration: none; color: var(--ink-2); transition: color .2s; }
+.footer a:hover { color: var(--ink); }
+
+/* code blocks with line numbers scroll inside themselves instead of widening the page */
+.post-content .highlight table.lntable { display: block; max-width: 100%; overflow-x: auto; }
+
+/* ---- mobile menu: a toggle and a ruled list, as on the main site.
+   The button is added by layouts/_partials/extend_footer.html; without
+   JavaScript the menu stays a scrolling row. ---- */
+.menu-toggle { display: none; }
+@media (max-width: 768px) {
+  .header-nav { position: relative; }
+  .has-menu-toggle .menu-toggle {
+    display: flex; flex-direction: column; justify-content: center; align-items: flex-end; gap: 7px;
+    width: 48px; height: 42px; margin: 9px 0; padding: 0; border: 0; background: none; cursor: pointer;
+  }
+  .menu-toggle span {
+    display: block; width: 24px; height: 2px; border-radius: 2px; background: var(--ink); opacity: .8;
+    transition: transform .2s ease, opacity .2s ease;
+  }
+  .menu-open .menu-toggle span:nth-child(1) { transform: translateY(9px) rotate(45deg); }
+  .menu-open .menu-toggle span:nth-child(2) { opacity: 0; }
+  .menu-open .menu-toggle span:nth-child(3) { transform: translateY(-9px) rotate(-45deg); }
+  .has-menu-toggle #menu { display: none; }
+  .has-menu-toggle.menu-open #menu {
+    display: flex; flex-direction: column; flex-basis: 100%; width: 100%;
+    margin: 0 0 var(--sp-5); padding-inline: 0; overflow: visible; white-space: normal; line-height: 1.4;
+  }
+  .has-menu-toggle #menu li { border-bottom: 1px solid var(--line); }
+  .has-menu-toggle #menu li a { display: flex; align-items: center; padding: 18px 0; }
+  .has-menu-toggle #menu li a span { font-size: 14px; line-height: 1.4; padding: 0; }
+  .has-menu-toggle #menu li a span::before,
+  .has-menu-toggle #menu li a span::after { display: none; }
+  .has-menu-toggle #menu .active { color: var(--accent); border-bottom: 0; }
 }

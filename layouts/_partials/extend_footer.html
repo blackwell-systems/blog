@@ -1,0 +1,29 @@
+{{- /* Mobile menu toggle. Styles are in assets/css/extended/custom.css (.menu-toggle).
+       Added by script so that, without JavaScript, the menu stays the theme's scrolling row. */ -}}
+<script>
+    (function () {
+        var nav = document.querySelector('.header-nav');
+        var menu = document.getElementById('menu');
+        if (!nav || !menu) return;
+        var header = nav.parentNode;
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'menu-toggle';
+        btn.setAttribute('aria-label', 'Toggle Menu');
+        btn.setAttribute('aria-controls', 'menu');
+        btn.setAttribute('aria-expanded', 'false');
+        btn.innerHTML = '<span></span><span></span><span></span>';
+        nav.insertBefore(btn, menu);
+        header.classList.add('has-menu-toggle');
+        function set(open) {
+            header.classList.toggle('menu-open', open);
+            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+        btn.addEventListener('click', function () {
+            set(!header.classList.contains('menu-open'));
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') set(false);
+        });
+    })();
+</script>
