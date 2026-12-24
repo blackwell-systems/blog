@@ -43,11 +43,17 @@ books:
     links:
       - { name: "About the book", url: "https://golang-agents.com/books/running-go-agents-in-production/" }
   - id: you-dont-know-json
-    title: "You Don't Know JSON"
-    subtitle: "Beyond Six Data Types"
-    status: "JSON"
-    text: "The ecosystem around JSON: schema validation, binary formats, streaming, security, API design and testing."
+    title: "You Don't Know JSON, Second Edition"
+    subtitle: "What JSON Leaves to You, from Validation to Security"
+    status: "New edition · JSON"
+    text: "JSON takes an afternoon to learn, which is why it is so easy to miss how much it leaves for you to decide. Follow one small system through validation, storage, APIs, streams, security and data pipelines."
+    note: "Bought the first edition on Leanpub? The second is free in your library there."
+    facts: "14 chapters · 588 pages · PDF in five reading themes and EPUB"
     links:
+      - { name: "Buy on Gumroad, $29", url: "https://blackwellsystems.gumroad.com/l/you-dont-know-json?utm_source=blog&utm_medium=site&utm_campaign=books" }
       - { name: "Buy on Leanpub", url: "https://leanpub.com/you-dont-know-json" }
+      - { name: "Free sample", url: "https://blackwell-systems.github.io/you-dont-know-json/sample/you-dont-know-json-sample.pdf" }
+      - { name: "Try the demo", url: "https://blackwell-systems.github.io/you-dont-know-json/" }
+      - { name: "Example code", url: "https://github.com/blackwell-systems/you-dont-know-json" }
       - { name: "Read the series", url: "/posts/you-dont-know-json-part-1-origins/" }
 ---

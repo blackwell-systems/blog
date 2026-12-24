@@ -116,7 +116,7 @@ Proves the O(1) vs Omega(t) dichotomy for coarse-grained allocators: drainabilit
 
 **[Running Go Agents in Production](https://golang-agents.com/books/running-go-agents-in-production/)** (in progress) is the second book: identity, governance, and cost for agents at scale. It builds the platform that answers five questions on every call (who is acting, is it allowed, what does it cost, does it happen once, what happened), in tested Go.
 
-**[You Don't Know JSON](https://leanpub.com/you-dont-know-json)** (107,000 words) covers JSON ecosystem architecture, schema validation, binary formats (MessagePack, CBOR, Protocol Buffers), streaming architectures, security patterns, API design, and testing strategies. Available on Leanpub.
+**[You Don't Know JSON, Second Edition](https://blackwellsystems.gumroad.com/l/you-dont-know-json)** (December 2026, 588 pages) is about what JSON leaves for you to decide. It follows one small system through validation, storage, APIs, streams, security and data pipelines, with 118 diagrams and free example code in Python, JavaScript, Go and SQL. [Gumroad](https://blackwellsystems.gumroad.com/l/you-dont-know-json) · [Leanpub](https://leanpub.com/you-dont-know-json) · [Free sample](https://blackwell-systems.github.io/you-dont-know-json/sample/you-dont-know-json-sample.pdf) · [Demo](https://blackwell-systems.github.io/you-dont-know-json/) · [Code](https://github.com/blackwell-systems/you-dont-know-json)
 
 ---
 
